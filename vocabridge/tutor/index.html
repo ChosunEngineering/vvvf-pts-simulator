@@ -2516,7 +2516,7 @@
           const sylInfo = deriveSyllablesFromIPA(w, ipa);
           const category = CAT_LIST[r[3]] || CAT_LIST[1];
           const difficulty = DIFF_LIST[r[4]] || '필수';
-          const item = {
+          const rawItem = {
             id,
             word: w,
             ipa,
@@ -2534,6 +2534,8 @@
             exampleKo: r[9] || '',
             synonyms: r[10] ? r[10].split(',').map(s => s.trim()).filter(Boolean) : []
           };
+          const edited = (state.editedWords && state.editedWords[id]) ? state.editedWords[id] : null;
+          const item = edited ? { ...rawItem, ...edited } : rawItem;
           BASE_WORDS.push(item);
           BASE_WORD_IDS.add(id);
           state.words.push(item);
@@ -7004,7 +7006,10 @@
       if (!clean) return null;
       if (dictAudioCache[clean]) return dictAudioCache[clean];
       try {
-        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(clean)}`);
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const tid = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(clean)}`, ctrl ? { signal: ctrl.signal } : undefined);
+        if (tid) clearTimeout(tid);
         if (!res.ok) return null;
         const arr = await res.json();
         if (!Array.isArray(arr) || arr.length === 0) return null;

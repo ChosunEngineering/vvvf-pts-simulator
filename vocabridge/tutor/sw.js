@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vocabridge-tutor-v8-4';
+const CACHE_NAME = 'vocabridge-tutor-v8-4-1';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './data/toeic-pdf-pack.json'];
 
 self.addEventListener('install', (event) => {
@@ -26,7 +26,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   // Network-first for HTML so updates propagate immediately; fallback to cache offline
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+  if (req.mode === 'navigate' || (url.pathname.endsWith('.html') || url.pathname.endsWith('.json'))) {
     event.respondWith(
       fetch(req).then((res) => {
         if (res && res.ok) {
