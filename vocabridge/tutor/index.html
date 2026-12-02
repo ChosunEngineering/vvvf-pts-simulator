@@ -4066,7 +4066,9 @@
                 <div class="vb-study-audio">
                   <button type="button" data-speak-word="${esc(w.word)}" data-speak-lang="en-US" data-speak-rate="0.95" data-speak-marker="hero-us" class="primary"><i data-lucide="volume-2" class="w-4 h-4"></i><span>US</span></button>
                   <button type="button" data-speak-word="${esc(w.word)}" data-speak-lang="en-GB" data-speak-rate="0.95" data-speak-marker="hero-uk"><span>UK</span></button>
-                  <button type="button" data-speak-word="${esc(w.word)}" data-speak-lang="en-US" data-speak-rate="0.65" data-speak-marker="hero-slow"><span>느리게</span></button>
+                  <button type="button" data-speak-word="${esc(w.word)}" data-speak-lang="en-US" data-speak-rate="0.65" data-speak-marker="hero-slow"><span>0.65x</span></button>
+                    <button type="button" data-speak-word="${esc(w.word)}" data-speak-lang="en-US" data-speak-rate="1.15" data-speak-marker="hero-fast" title="TOEIC LC 실전 배속"><span>1.15x</span></button>
+                    <button type="button" data-speak-word="${esc(w.word)}" data-speak-lang="en-AU" data-speak-rate="0.95" data-speak-marker="hero-au" title="호주식 발음 (TOEIC LC)"><span>AU</span></button>
                   <button type="button" data-native-mp3="${esc(w.word)}" data-speak-marker="hero-mp3" title="원어민 MP3"><i data-lucide="mic" class="w-4 h-4"></i><span class="sr-only">원어민 MP3</span></button>
                   <button type="button" data-shadow-word="${esc(w.word)}" title="따라 말하기"><i data-lucide="audio-waveform" class="w-4 h-4"></i><span class="sr-only">따라 말하기</span></button>
                 </div>
@@ -7050,6 +7052,12 @@
       vbStopAllAudio();
       const info = await fetchDictionaryEntry(cleanWord);
       if (myToken !== vbSpeakToken) return;
+      if (info && info.ipa) {
+        try {
+          const hit = state.words.find(x => (x.word || '').trim().toLowerCase() === cleanWord.toLowerCase());
+          if (hit && !hit.ipa) { hit.ipa = info.ipa; if (typeof render === 'function') render(); }
+        } catch (e) {}
+      }
       if (info && info.audioUrl) {
         try {
           const audio = new Audio(info.audioUrl);
@@ -19495,7 +19503,36 @@
     // Safe PWA Service Worker Registration (Production HTTPS / Localhost only)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          if (!reg) return;
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller && typeof showToast === 'function') {
+                showToast('새 버전(v8.5)이 준비되었습니다. 새로고침하면 바로 적용됩니다.', 'info');
+              }
+            });
+          });
+        }).catch(() => {});
+        const syncOfflineBanner = () => {
+          let bar = document.getElementById('vb-offline-bar');
+          if (!navigator.onLine) {
+            if (!bar) {
+              bar = document.createElement('div');
+              bar.id = 'vb-offline-bar';
+              bar.setAttribute('role', 'status');
+              bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#0f172a;color:#f8fafc;font-size:12px;font-weight:600;text-align:center;padding:5px 12px;letter-spacing:-0.01em;';
+              bar.textContent = '오프라인 모드 · 6,350단어 및 음성·문법 학습 가능';
+              document.body.appendChild(bar);
+            }
+          } else if (bar) {
+            bar.remove();
+          }
+        };
+        window.addEventListener('offline', syncOfflineBanner);
+        window.addEventListener('online', syncOfflineBanner);
+        syncOfflineBanner();
       });
     }
   
