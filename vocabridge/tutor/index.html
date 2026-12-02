@@ -1117,6 +1117,35 @@
     html.dark .vb-g-coach-cmp .ans{background:#14532d;color:#bbf7d0}
     html.dark .vb-g-coach-tip{background:rgba(129,140,248,0.14);border-color:rgba(129,140,248,0.3);color:#e2e8f0}
     html.dark .vb-g-coach-tip b{color:#a5b4fc}
+
+    /* VocaBridge v9.2: Korean Readability (keep-all), 3-Tab Focus View, Color Syntax Highlights & Pair Cards */
+    .vb-keep-all,.vb-g-card,.vb-g-fb,.vb-study-meaning,.vb-peek-body{word-break:keep-all;overflow-wrap:break-word}
+    .vb-g-ltabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f1f5f9;padding:5px;border-radius:14px;margin-bottom:16px}
+    .vb-g-ltab{border:none;background:transparent;color:#475569;font-size:12.5px;font-weight:700;padding:9px 6px;border-radius:10px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+    .vb-g-ltab em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:999px;background:rgba(79,70,229,.12);color:#4338ca}
+    .vb-g-ltab.is-on{background:#fff;color:#0f172a;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+    .vb-g-lecture-lead{margin:0 0 8px!important;font-size:15.5px!important;font-weight:800!important;line-height:1.55!important;color:#0f172a!important;letter-spacing:-0.015em}
+    .vb-g-lecture-lines{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+    .vb-g-lecture-lines li{position:relative;padding-left:14px;font-size:13.8px;line-height:1.68;color:#334155}
+    .vb-g-lecture-lines li::before{content:'·';position:absolute;left:2px;top:0;font-weight:900;color:#4f46e5}
+    .vb-g-legend{font-weight:500;font-size:11.5px;margin-left:8px;display:inline-flex;align-items:center;gap:5px}
+    .vb-g-hl{background:#e0e7ff;color:#3730a3;padding:1px 6px;border-radius:6px;font-weight:800}
+    .vb-g-mod{color:#64748b;font-weight:500;background:#f1f5f9;padding:1px 5px;border-radius:5px;font-size:.92em}
+    .vb-g-step-next{width:100%;margin:14px 0 6px;padding:11px 14px;border-radius:12px;border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;font-size:13px;font-weight:700;cursor:pointer;text-align:center}
+    .vb-g-step-next:hover{background:#e0e7ff}
+    .vb-m-pairs{display:grid;gap:6px;margin:4px 0}
+    .vb-m-pair{display:block;padding:8px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:15px;line-height:1.5;font-weight:700;color:#0f172a;text-align:left}
+    html.dark .vb-g-ltabs{background:#1e293b}
+    html.dark .vb-g-ltab{color:#94a3b8}
+    html.dark .vb-g-ltab em{background:rgba(129,140,248,.2);color:#c7d2fe}
+    html.dark .vb-g-ltab.is-on{background:#0f172a;color:#f8fafc;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+    html.dark .vb-g-lecture-lead{color:#f8fafc!important}
+    html.dark .vb-g-lecture-lines li{color:#cbd5e1}
+    html.dark .vb-g-lecture-lines li::before{color:#818cf8}
+    html.dark .vb-g-hl{background:rgba(129,140,248,.26);color:#e0e7ff}
+    html.dark .vb-g-mod{background:#1e293b;color:#94a3b8}
+    html.dark .vb-g-step-next{background:#1e1b4b;border-color:#4338ca;color:#c7d2fe}
+    html.dark .vb-m-pair{background:#1e293b;border-color:#334155;color:#f8fafc}
     /* @vb-shared-css:nav-ui:end */
 </style>
 </head>
@@ -3987,7 +4016,7 @@
 
       const answerArea = revealed ? `
         <div class="vb-study-answer">
-          <p class="vb-study-meaning">${esc(w.meaning)}</p>
+          ${String(w.meaning || '').includes(' ↔ ') ? `<div class="vb-m-pairs">${String(w.meaning).split(' ↔ ').map((seg) => `<span class="vb-m-pair">${esc(seg.trim())}</span>`).join('')}</div>` : `<p class="vb-study-meaning">${esc(w.meaning)}</p>`}
           ${w.exampleEn ? `
             <div class="vb-study-example">
               <p class="vb-study-example-en">${highlightWordInSentence(w.exampleEn, w.word)}</p>
@@ -18404,75 +18433,108 @@
     }
 
     // ----- 단원 화면 ---------------------------------------------------------------
+    function vbSplitLectureLines(text) {
+      const raw = String(text || '').trim();
+      if (!raw) return { lead: '', lines: [] };
+      const parts = raw.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+      if (parts.length <= 1) return { lead: raw, lines: [] };
+      return { lead: parts[0], lines: parts.slice(1) };
+    }
+
+    function vbFormatWalkthroughEn(raw) {
+      let s = esc(String(raw || ''));
+      s = s.replace(/\[([^\]]+)\]/g, '<mark class="vb-g-hl">$1</mark>');
+      s = s.replace(/\(([^)]+)\)/g, '<span class="vb-g-mod">($1)</span>');
+      return s;
+    }
+
     function renderGrammarConcept(unit) {
       const byWordLower = new Map(state.words.map((w) => [w.word.toLowerCase(), w]));
       const linkedObjs = (unit.linkedWords || []).map((lw) => byWordLower.get(lw)).filter(Boolean);
+      const ltab = (state && (state.grammarLessonTab === 'traps' || state.grammarLessonTab === 'summary')) ? state.grammarLessonTab : 'concept';
+      const lec = vbSplitLectureLines(unit.teacherIntro || unit.summary);
+      const trapCnt = (unit.traps || []).length;
       return `
-        <div class="vb-g-card">
-          ${unit.teacherIntro ? `
+        <div class="vb-g-card vb-keep-all">
+          <div class="vb-g-ltabs" role="tablist" aria-label="문법 학습 단계">
+            <button type="button" role="tab" aria-selected="${ltab === 'concept'}" class="vb-g-ltab ${ltab === 'concept' ? 'is-on' : ''}" data-g-ltab="concept">① 개념 · 예문</button>
+            <button type="button" role="tab" aria-selected="${ltab === 'traps'}" class="vb-g-ltab ${ltab === 'traps' ? 'is-on' : ''}" data-g-ltab="traps">② 실수 O/X${trapCnt ? ` <em>${trapCnt}</em>` : ''}</button>
+            <button type="button" role="tab" aria-selected="${ltab === 'summary'}" class="vb-g-ltab ${ltab === 'summary' ? 'is-on' : ''}" data-g-ltab="summary">③ 3초 공식표</button>
+          </div>
+
+          ${ltab === 'concept' ? `
             <div class="vb-g-lecture">
               <span class="vb-g-lecture-badge">선생님 개념 강의</span>
-              <p>${esc(unit.teacherIntro)}</p>
+              <p class="vb-g-lecture-lead">${esc(lec.lead)}</p>
+              ${lec.lines.length ? `<ul class="vb-g-lecture-lines">${lec.lines.map((ln) => `<li>${esc(ln)}</li>`).join('')}</ul>` : ''}
             </div>
-          ` : `<p class="vb-g-summary">${esc(unit.summary)}</p>`}
 
-          ${(unit.deepTheory || []).length ? `
-            <h3 class="vb-g-h">핵심 원리 차근차근 이해하기</h3>
-            <div class="vb-g-concepts">
-              ${unit.deepTheory.map((th, i) => `
-                <article class="vb-g-concept">
-                  <h4><b>${i + 1}</b><span>${esc(th.head)}</span></h4>
-                  <p>${esc(th.body)}</p>
-                </article>
-              `).join('')}
-            </div>
-          ` : ''}
-
-          ${(unit.walkthrough || []).length ? `
-            <h3 class="vb-g-h">실제 문장 뜯어보기</h3>
-            <div class="vb-g-walk">
-              ${unit.walkthrough.map((wk, wi) => `
-                <div class="vb-g-walk-item">
-                  <div class="vb-g-walk-top">
-                    <p class="vb-g-walk-en">${esc(wk.en)}</p>
-                    <button type="button" class="vb-g-walk-speak" data-speak-word="${esc(String(wk.en || '').replace(/[\[\]()]/g, ''))}" data-speak-lang="en-US" data-speak-rate="0.92" data-speak-marker="gw-${unit.id}-${wi}" title="예문 듣기">🔊</button>
+            ${(unit.walkthrough || []).length ? `
+              <h3 class="vb-g-h">실제 문장 뜯어보기 <small class="vb-g-legend"><mark class="vb-g-hl">핵심 뼈대</mark> <span class="vb-g-mod">(수식어)</span></small></h3>
+              <div class="vb-g-walk">
+                ${unit.walkthrough.map((wk, wi) => `
+                  <div class="vb-g-walk-item">
+                    <div class="vb-g-walk-top">
+                      <p class="vb-g-walk-en">${vbFormatWalkthroughEn(wk.en)}</p>
+                      <button type="button" class="vb-g-walk-speak" data-speak-word="${esc(String(wk.en || '').replace(/[\[\]()]/g, ''))}" data-speak-lang="en-US" data-speak-rate="0.92" data-speak-marker="gw-${unit.id}-${wi}" title="예문 듣기">🔊</button>
+                    </div>
+                    <p class="vb-g-walk-ko">${esc(wk.ko)}</p>
+                    <p class="vb-g-walk-note"><b>포인트</b> ${esc(wk.note)}</p>
                   </div>
-                  <p class="vb-g-walk-ko">${esc(wk.ko)}</p>
-                  <p class="vb-g-walk-note"><b>포인트</b> ${esc(wk.note)}</p>
-                </div>
-              `).join('')}
-            </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${(unit.deepTheory || []).length ? `
+              <h3 class="vb-g-h">핵심 원리 차근차근</h3>
+              <div class="vb-g-concepts">
+                ${unit.deepTheory.map((th, i) => `
+                  <article class="vb-g-concept">
+                    <h4><b>${i + 1}</b><span>${esc(th.head)}</span></h4>
+                    <p>${esc(th.body)}</p>
+                  </article>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <button type="button" class="vb-g-step-next" data-g-ltab="traps">다음 단계 · 자주 하는 실수 O/X 보기 →</button>
           ` : ''}
 
-          ${(unit.traps || []).length ? `
-            <h3 class="vb-g-h">자주 하는 실수 O/X · 왜 틀렸을까?</h3>
-            <div class="vb-g-pairs">
-              ${unit.traps.map((tr) => `
-                <div class="vb-g-pair">
-                  <p class="ok"><i>O</i><span>${esc(tr.ok)}</span></p>
-                  <p class="bad"><i>X</i><span>${esc(tr.bad)}</span></p>
-                  ${tr.why ? `<p class="vb-g-pair-why"><b>왜 틀렸을까?</b> ${esc(tr.why)}</p>` : ''}
-                </div>
-              `).join('')}
-            </div>
+          ${ltab === 'traps' ? `
+            ${trapCnt ? `
+              <h3 class="vb-g-h">자주 하는 실수 O/X · 왜 틀렸을까?</h3>
+              <div class="vb-g-pairs">
+                ${unit.traps.map((tr) => `
+                  <div class="vb-g-pair">
+                    <p class="ok"><i>O</i><span>${esc(tr.ok)}</span></p>
+                    <p class="bad"><i>X</i><span>${esc(tr.bad)}</span></p>
+                    ${tr.why ? `<p class="vb-g-pair-why"><b>왜 틀렸을까?</b> ${esc(tr.why)}</p>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : '<p class="vb-g-summary">이 단원의 O/X 함정 문장이 없습니다.</p>'}
+            <button type="button" class="vb-g-step-next" data-g-ltab="summary">다음 단계 · 시험장 3초 공식표 보기 →</button>
           ` : ''}
 
-          <h3 class="vb-g-h">시험장 3초 공식 · 정리표</h3>
-          <div class="vb-g-formula"><span>핵심 공식</span>${String(unit.formula).split(/\s+\/\s+/).map((line) => `<p>${esc(line)}</p>`).join('')}</div>
+          ${ltab === 'summary' ? `
+            <h3 class="vb-g-h">시험장 3초 공식 · 판별 순서</h3>
+            <div class="vb-g-formula"><span>핵심 공식</span>${String(unit.formula).split(/\s+\/\s+/).map((line) => `<p>${esc(line)}</p>`).join('')}</div>
 
-          <ol class="vb-g-steps">
-            ${(unit.decisionSteps || []).map((st, i) => `<li><b>${i + 1}</b><span>${esc(st)}</span></li>`).join('')}
-          </ol>
+            <ol class="vb-g-steps">
+              ${(unit.decisionSteps || []).map((st, i) => `<li><b>${i + 1}</b><span>${esc(st)}</span></li>`).join('')}
+            </ol>
 
-          ${(unit.refTable || []).length ? `
-            <div class="vb-g-tablewrap">
-              <table class="vb-g-table">
-                <thead><tr><th>표현</th><th>의미 · 구조</th><th>시험 포인트</th></tr></thead>
-                <tbody>
-                  ${unit.refTable.map((row) => `<tr><td>${esc(row[0])}</td><td>${esc(row[1])}</td><td>${esc(row[2])}</td></tr>`).join('')}
-                </tbody>
-              </table>
-            </div>
+            ${(unit.refTable || []).length ? `
+              <h3 class="vb-g-h">한눈에 정리표</h3>
+              <div class="vb-g-tablewrap">
+                <table class="vb-g-table">
+                  <thead><tr><th>표현</th><th>의미 · 구조</th><th>시험 포인트</th></tr></thead>
+                  <tbody>
+                    ${unit.refTable.map((row) => `<tr><td>${esc(row[0])}</td><td>${esc(row[1])}</td><td>${esc(row[2])}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : ''}
           ` : ''}
 
           ${linkedObjs.length ? `
