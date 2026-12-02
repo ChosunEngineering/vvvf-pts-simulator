@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vocabridge-tutor-v8-6';
+const CACHE_NAME = 'vocabridge-tutor-v8-7';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './data/toeic-pdf-pack.json'];
 
 self.addEventListener('install', (event) => {

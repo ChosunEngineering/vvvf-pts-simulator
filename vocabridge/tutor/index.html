@@ -1074,6 +1074,27 @@
     html[data-vb-env="tablet"] #mobile-bottom-nav button{min-height:52px;max-width:118px;font-size:11.5px}
     html[data-vb-env="laptop"] .vb-sidebar{width:224px}
     /* @vb-shared-css:nav-ui:end */
+  
+    .vb-g-lecture{background:linear-gradient(135deg,#eef2ff 0%,#f8fafc 100%);border:1px solid #c7d2fe;border-radius:16px;padding:16px 18px;margin-bottom:18px}
+    .vb-g-lecture-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;color:#4338ca;background:#e0e7ff;padding:3px 9px;border-radius:999px;margin-bottom:8px}
+    .vb-g-lecture p{margin:0;font-size:14.5px;line-height:1.72;color:#1e293b;font-weight:500}
+    .vb-g-concepts{display:grid;gap:10px;margin:8px 0 18px}
+    .vb-g-concept{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:13px 15px}
+    .vb-g-concept h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;font-weight:800;color:#0f172a}
+    .vb-g-concept h4 b{width:22px;height:22px;border-radius:7px;background:#4f46e5;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    .vb-g-concept p{margin:0;font-size:13.5px;line-height:1.65;color:#334155}
+    .vb-g-walk{display:grid;gap:10px;margin:8px 0 18px}
+    .vb-g-walk-item{background:#fff;border:1px solid #e2e8f0;border-left:4px solid #4f46e5;border-radius:12px;padding:12px 14px}
+    .vb-g-walk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .vb-g-walk-en{margin:0;font-size:14.5px;font-weight:700;color:#0f172a;line-height:1.5}
+    .vb-g-walk-speak{flex-shrink:0;width:30px;height:30px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+    .vb-g-walk-speak:hover{background:#eef2ff;border-color:#c7d2fe}
+    .vb-g-walk-ko{margin:4px 0 6px;font-size:13px;color:#475569}
+    .vb-g-walk-note{margin:0;font-size:12.8px;line-height:1.55;color:#1e293b;background:#f1f5f9;padding:7px 10px;border-radius:8px}
+    .vb-g-walk-note b{color:#4338ca;margin-right:4px}
+    .vb-g-pair-why{margin:6px 0 0;padding:7px 10px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;font-size:12.5px;line-height:1.55;color:#9a3412}
+    .vb-g-pair-why b{color:#c2410c;margin-right:4px}
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-900">
@@ -7899,15 +7920,18 @@
         "traps": [
           {
             "ok": "The manager approved the budget.",
-            "bad": "The manager approving the budget."
+            "bad": "The manager approving the budget.",
+            "why": "문장에 동사가 하나도 없어요. approving(-ing)은 혼자서 동사 역할을 못 하므로 과거동사 approved가 와야 합니다."
           },
           {
             "ok": "Please call us for details.",
-            "bad": "Please calling us for details."
+            "bad": "Please calling us for details.",
+            "why": "Please로 시작하는 부탁·명령문은 주어 없이 동사원형으로 시작해야 해요. calling은 명령문이 될 수 없습니다."
           },
           {
             "ok": "The team plans to launch a new app.",
-            "bad": "The team plans launches a new app."
+            "bad": "The team plans launches a new app.",
+            "why": "이미 plans라는 동사가 있는데 접속사 없이 launches를 또 쓰면 동사가 2개가 되어 충돌해요. to launch로 바꿔야 합니다."
           }
         ],
         "linkedWords": [],
@@ -8132,6 +8156,19 @@
             "ans": "completed",
             "exp": "본동사 houses가 있으므로 콤마 사이는 분사 자리입니다. 건물은 '완공된' 것이라 p.p.입니다."
           }
+        ],
+        "teacherIntro": "영어 문장은 기차와 같아요. 기차 한 대에 엔진(동사)이 딱 하나 있어야 출발할 수 있거든요. 엔진이 아예 없으면 문장이 굴러가지 않고, 반대로 접속사도 없는데 엔진이 두 개 들어가면 충돌이 나요. 그래서 이미 동사가 있는 문장에 동작을 하나 더 넣고 싶을 때, 동사 역할을 내려놓고 모양만 바꾼 게 바로 '준동사(to V · -ing · p.p.)'예요.",
+        "walkthrough": [
+          {
+            "en": "[The manager] [approved] the budget yesterday.",
+            "ko": "매니저가 어제 예산을 승인했다.",
+            "note": "문장에 다른 동사가 없으므로 빈칸이 엔진(동사) 자리예요. approving 같은 준동사는 혼자 엔진이 될 수 없어요."
+          },
+          {
+            "en": "[The team] [plans] (to launch a new app).",
+            "ko": "그 팀은 새 앱을 출시할 계획이다.",
+            "note": "이미 plans라는 동사가 있으니, 뒤에 오는 '출시하다'는 동사 launches가 아니라 준동사 to launch로 바꿔야 해요."
+          }
         ]
       },
       {
@@ -8191,15 +8228,18 @@
         "traps": [
           {
             "ok": "We made a careful decision.",
-            "bad": "We made a carefully decision."
+            "bad": "We made a carefully decision.",
+            "why": "명사 decision 바로 앞은 형용사 자리예요. 부사(carefully)는 명사를 직접 꾸며줄 수 없습니다."
           },
           {
             "ok": "The report was carefully reviewed.",
-            "bad": "The report was careful reviewed."
+            "bad": "The report was careful reviewed.",
+            "why": "was reviewed(검토되었다)라는 동사를 꾸며 '꼼꼼하게'라고 말해야 하므로 형용사 careful이 아니라 부사 carefully가 맞아요."
           },
           {
             "ok": "Thank you for your cooperation.",
-            "bad": "Thank you for your cooperate."
+            "bad": "Thank you for your cooperate.",
+            "why": "소유격 your 뒤에는 반드시 명사가 와야 해요. cooperate는 동사이므로 명사형 cooperation으로 써야 합니다."
           }
         ],
         "linkedWords": [],
@@ -8424,6 +8464,19 @@
             "ans": "surprisingly",
             "exp": "형용사 powerful을 꾸미는 것은 부사입니다."
           }
+        ],
+        "teacherIntro": "품사 자리는 '옷장 칸'이라고 생각하면 쉬워요. 양말 칸에는 양말만, 셔츠 칸에는 셔츠만 들어가듯 영어 문장도 자리에 따라 들어갈 수 있는 품사가 정해져 있어요. 관사(a/the)나 소유격 뒤는 이름표(명사) 칸, 명사 앞은 꾸며주는(형용사) 칸, 문장이 이미 완성된 뒤 덧붙이는 말은 양념(부사) 칸이에요.",
+        "walkthrough": [
+          {
+            "en": "We made a [careful] (decision).",
+            "ko": "우리는 신중한 결정을 내렸다.",
+            "note": "관사 a와 명사 decision 사이에 낀 자리는 명사를 꾸며주는 형용사(careful) 칸이에요."
+          },
+          {
+            "en": "The report was [carefully] reviewed.",
+            "ko": "그 보고서는 꼼꼼하게 검토되었다.",
+            "note": "The report was reviewed만으로도 문장이 완전하죠? be동사와 p.p. 사이에서 '어떻게'를 더해주는 부사 자리예요."
+          }
         ]
       },
       {
@@ -8483,15 +8536,18 @@
         "traps": [
           {
             "ok": "We interviewed three applicants.",
-            "bad": "We interviewed three applications."
+            "bad": "We interviewed three applications.",
+            "why": "면접을 보는 대상은 서류(applications)가 아니라 사람(applicants)이므로 사람 명사를 골라야 해요."
           },
           {
             "ok": "Attendance at the meeting is required.",
-            "bad": "Attendee at the meeting is required."
+            "bad": "Attendee at the meeting is required.",
+            "why": "회의에 '필수로 요구되는 것'은 참석자(Attendee)가 아니라 '참석(Attendance)'이라는 추상 개념이에요."
           },
           {
             "ok": "Customer satisfaction is our goal.",
-            "bad": "Customer satisfied is our goal."
+            "bad": "Customer satisfied is our goal.",
+            "why": "동사 is 앞의 주어 자리는 명사가 와야 합니다. satisfied는 형용사라 주어가 될 수 없어요."
           }
         ],
         "linkedWords": [],
@@ -8716,6 +8772,19 @@
             "ans": "productivity",
             "exp": "소유격 뒤 명사 자리이고, '생산성'이 늘어난 것이므로 productivity입니다."
           }
+        ],
+        "teacherIntro": "빈칸이 명사 자리라는 걸 알았는데 보기에 명사가 두 개 이상 있으면 학생분들이 가장 많이 멈칫해요. 이때는 두 가지만 물어보면 돼요. ① '행동하는 사람'이 필요한가, '일·사물'이 필요한가? ② 셀 수 있는 명사(가산)라면 앞에 a/an이 있거나 뒤에 -s가 붙었는가? 명사 두 개가 나란히 붙는 복합명사(customer satisfaction)도 한 덩어리로 익혀두면 편해요.",
+        "walkthrough": [
+          {
+            "en": "We interviewed three [applicants].",
+            "ko": "우리는 지원자 세 명을 면접 보았다.",
+            "note": "면접(interview)의 대상은 '지원서(application)'가 아니라 사람인 '지원자(applicant)'예요."
+          },
+          {
+            "en": "[Customer satisfaction] is our main goal.",
+            "ko": "고객 만족이 우리의 주요 목표다.",
+            "note": "명사+명사(고객+만족)가 하나의 개념을 이루는 복합명사예요. 형용사 satisfied는 주어 자리에 올 수 없어요."
+          }
         ]
       },
       {
@@ -8775,15 +8844,18 @@
         "traps": [
           {
             "ok": "The list of approved vendors is updated monthly.",
-            "bad": "The list of approved vendors are updated monthly."
+            "bad": "The list of approved vendors are updated monthly.",
+            "why": "of approved vendors는 꾸밈말이고 진짜 주어는 단수 The list이므로 단수 동사 is가 와야 해요."
           },
           {
             "ok": "A number of guests were late.",
-            "bad": "A number of guests was late."
+            "bad": "A number of guests was late.",
+            "why": "a number of는 '많은(many)'이라는 뜻이라 복수 동사(were)를 씁니다. (반면 the number of는 '~의 수'라 단수!)"
           },
           {
             "ok": "Each of the rooms has a balcony.",
-            "bad": "Each of the rooms have a balcony."
+            "bad": "Each of the rooms have a balcony.",
+            "why": "Each는 언제나 단수 취급하므로 rooms에 속지 말고 단수 동사 has를 써야 합니다."
           }
         ],
         "linkedWords": [],
@@ -9008,6 +9080,19 @@
             "ans": "receives",
             "exp": "whoever가 이끄는 명사절 주어는 단수 취급합니다."
           }
+        ],
+        "teacherIntro": "수일치 문제에서 학생분들이 틀리는 이유는 딱 하나예요. 진짜 주어와 동사 사이에 긴 수식어(전치사구·관계사절)를 끼워 넣어 시선을 빼앗기 때문이죠. 'of ~ / in ~ / for ~' 같은 전치사 덩어리를 손으로 가려버리면 진짜 주어가 바로 눈앞에 드러납니다.",
+        "walkthrough": [
+          {
+            "en": "[The list] (of approved vendors) [is] updated monthly.",
+            "ko": "승인된 공급업체 목록은 매달 갱신된다.",
+            "note": "of approved vendors를 괄호로 지우면 진짜 주어는 단수 명사 The list! 그래서 are가 아니라 is예요."
+          },
+          {
+            "en": "[Each] (of the rooms) [has] a balcony.",
+            "ko": "각 방에는 발코니가 있다.",
+            "note": "Each는 '하나하나 각각'을 뜻해 늘 단수 취급해요. 뒤에 복수 rooms가 보여도 동사는 단수 has입니다."
+          }
         ]
       },
       {
@@ -9067,15 +9152,18 @@
         "traps": [
           {
             "ok": "We have worked here since 2020.",
-            "bad": "We work here since 2020."
+            "bad": "We work here since 2020.",
+            "why": "since 2020은 과거부터 현재까지의 기간을 나타내므로 단순 현재(work)가 아니라 현재완료(have worked)를 써야 해요."
           },
           {
             "ok": "I met him two years ago.",
-            "bad": "I have met him two years ago."
+            "bad": "I have met him two years ago.",
+            "why": "two years ago는 이미 끝난 명백한 과거 시점이므로 현재완료(have met)와 함께 쓸 수 없고 과거시제 met을 써야 합니다."
           },
           {
             "ok": "Call me when you arrive.",
-            "bad": "Call me when you will arrive."
+            "bad": "Call me when you will arrive.",
+            "why": "when(시간 부사절) 안에서는 미래를 나타낼 때도 will을 쓰지 않고 현재시제 arrive를 씁니다."
           }
         ],
         "linkedWords": [],
@@ -9300,6 +9388,19 @@
             "ans": "is visiting",
             "exp": "at the moment(지금)는 현재진행의 단서입니다."
           }
+        ],
+        "teacherIntro": "시제는 감으로 찍는 게 아니라 문장 속에 숨겨진 '시간 힌트(부사)'를 찾아 맞추는 퍼즐이에요. 특히 한국어엔 없는 '현재완료(have p.p.)'는 과거의 한 점이 아니라 '과거부터 지금까지 쭉 이어진 선'이라고 기억하세요. 그래서 어제·작년 같은 과거 시점(ago, yesterday)과는 절대 같이 못 써요.",
+        "walkthrough": [
+          {
+            "en": "We [have worked] here (since 2020).",
+            "ko": "우리는 2020년부터 이곳에서 일해 오고 있다.",
+            "note": "since 2020은 '2020년부터 지금까지 쭉'이라는 선의 개념이라 현재완료 have worked와 짝꿍이에요."
+          },
+          {
+            "en": "Call me (when you [arrive]).",
+            "ko": "도착하면 나에게 전화해 줘.",
+            "note": "시간·조건 부사절(when, if, before 등) 안에서는 미래 일이라도 will을 빼고 현재시제(arrive)를 써요."
+          }
         ]
       },
       {
@@ -9359,15 +9460,18 @@
         "traps": [
           {
             "ok": "The meeting was held in Room 3.",
-            "bad": "The meeting held in Room 3."
+            "bad": "The meeting held in Room 3.",
+            "why": "hold는 '~을 개최하다'라는 타동사예요. 회의가 개최 '된' 것이므로 수동태 was held를 써야 합니다."
           },
           {
             "ok": "The accident occurred at noon.",
-            "bad": "The accident was occurred at noon."
+            "bad": "The accident was occurred at noon.",
+            "why": "occur(발생하다)는 자동사라 수동태(be + p.p.) 형태 자체가 문법적으로 불가능해요."
           },
           {
             "ok": "The road is being repaired.",
-            "bad": "The road is repairing."
+            "bad": "The road is repairing.",
+            "why": "도로가 스스로 수리하는 게 아니라 '수리되고 있는 중'이므로 진행 수동태 is being repaired가 맞습니다."
           }
         ],
         "linkedWords": [],
@@ -9592,6 +9696,19 @@
             "ans": "promoted",
             "exp": "was 뒤에서 '승진된' 것을 나타내므로 수동의 p.p.입니다."
           }
+        ],
+        "teacherIntro": "능동태와 수동태는 '주어가 직접 하는가, 당하는가'를 보는 거예요. 쉽게 확인하는 실전 팁이 있어요: 빈칸 뒤에 목적어(명사)가 있으면 주어가 그 대상을 '~하다(능동)', 목적어가 없이 전치사나 마침표가 바로 나오면 '~되다(수동)'일 확률이 아주 높아요. 단, occur·happen 같은 자동사는 애초에 목적어가 없어서 수동태(be occurred) 자체를 만들 수 없어요!",
+        "walkthrough": [
+          {
+            "en": "[The meeting] [was held] (in Room 3).",
+            "ko": "회의는 3번 회의실에서 열렸다.",
+            "note": "회의가 스스로 무언가를 여는 게 아니라 '열리는' 대상이고, 뒤에 목적어 없이 전치사 in이 왔으니 수동태 was held예요."
+          },
+          {
+            "en": "[The accident] [occurred] at noon.",
+            "ko": "그 사고는 정오에 발생했다.",
+            "note": "한국어로는 '발생되었다' 같지만 occur는 목적어를 안 받는 자동사라 절대 was occurred라고 쓰지 않아요."
+          }
         ]
       },
       {
@@ -9656,15 +9773,18 @@
         "traps": [
           {
             "ok": "She can speak three languages.",
-            "bad": "She can speaks three languages."
+            "bad": "She can speaks three languages.",
+            "why": "조동사 can 뒤에는 주어가 She여도 반드시 동사원형(speak)을 써야 해요. -s를 붙이면 틀립니다."
           },
           {
             "ok": "I should have called you yesterday.",
-            "bad": "I should call you yesterday."
+            "bad": "I should call you yesterday.",
+            "why": "yesterday는 과거 시점이므로 '어제 전화했어야 했다'는 과거 후회 표현인 should have called가 맞아요."
           },
           {
             "ok": "He is used to working at night.",
-            "bad": "He is used to work at night."
+            "bad": "He is used to work at night.",
+            "why": "be used to + -ing는 '~하는 데 익숙하다'예요. 여기서 to는 전치사라서 동사원형이 아닌 working이 와야 합니다."
           }
         ],
         "linkedWords": [],
@@ -9889,6 +10009,19 @@
             "ans": "had",
             "exp": "'~하는 게 좋겠다'는 had better + 동사원형입니다."
           }
+        ],
+        "teacherIntro": "조동사(can, will, must, should 등)는 동사 앞에서 느낌(능력·의무·추측)을 살짝 얹어주는 도우미예요. 도우미가 이미 시제·인칭 역할을 대신해 주기 때문에, 뒤에 따라오는 본동사는 무조건 군더더기 없는 '동사원형'만 와야 해요. 그리고 '과거에 ~했어야 했는데(아쉬움)'처럼 지나간 일을 말할 땐 조동사 뒤에 have p.p.를 붙여 과거 느낌을 살려줍니다.",
+        "walkthrough": [
+          {
+            "en": "She [can speak] three languages.",
+            "ko": "그녀는 3개 국어를 말할 수 있다.",
+            "note": "주어가 3인칭 단수(She)여도 조동사 can 뒤에는 -s를 붙이지 않고 동사원형 speak를 써요."
+          },
+          {
+            "en": "I [should have called] you yesterday.",
+            "ko": "어제 너에게 전화했어야 했는데.",
+            "note": "yesterday(어제)에 대한 후회이므로 should + 동사원형이 아니라 should have p.p.를 써야 과거 의미가 됩니다."
+          }
         ]
       },
       {
@@ -9948,15 +10081,18 @@
         "traps": [
           {
             "ok": "All staff must comply with the safety policy.",
-            "bad": "All staff must comply the safety policy. (✕ with 누락)"
+            "bad": "All staff must comply the safety policy. (✕ with 누락)",
+            "why": "comply는 자동사라서 목적어(the safety policy) 앞에 전치사 with가 반드시 필요합니다."
           },
           {
             "ok": "Adolescents tend to conform to peer norms.",
-            "bad": "Adolescents tend to conform peer norms. (✕ to 누락)"
+            "bad": "Adolescents tend to conform peer norms. (✕ to 누락)",
+            "why": "conform(~에 순응하다/따르다)도 자동사이므로 전치사 to 없이 명사를 바로 붙일 수 없어요."
           },
           {
             "ok": "Direct inquiries pertaining to billing.",
-            "bad": "Direct inquiries pertained to billing. (✕ 자동사 p.p. 불가)"
+            "bad": "Direct inquiries pertained to billing. (✕ 자동사 p.p. 불가)",
+            "why": "pertain은 자동사라 수동(p.p.) 형태인 pertained로 명사를 꾸밀 수 없고, pertaining to로 써야 합니다."
           }
         ],
         "linkedWords": [
@@ -10187,6 +10323,19 @@
             "ans": "from",
             "exp": "경쟁 심화가 원인이므로 result from(~에서 비롯되다)입니다. result in은 뒤에 '결과'가 옵니다."
           }
+        ],
+        "teacherIntro": "영어 동사는 크게 두 성격이 있어요. 혼자서도 뜻이 완성되는 '자동사'와, 뒤에 대상(목적어)을 꼭 데려와야 하는 '타동사'예요. comply(준수하다), conform(따르다) 같은 자동사는 명사를 바로 못 붙이고, 중간에 전치사(with, to 등)라는 다리를 꼭 놓아줘야 해요. 한국어 뜻만 보면 타동사 같아 보여서 토익이 아주 좋아하는 단골 함정입니다.",
+        "walkthrough": [
+          {
+            "en": "All staff must [comply with] the safety policy.",
+            "ko": "모든 직원은 안전 규정을 준수해야 한다.",
+            "note": "comply는 자동사라 바로 뒤에 policy를 못 쓰고 with라는 다리를 연결해 comply with로 외워야 해요."
+          },
+          {
+            "en": "Direct inquiries [pertaining to] billing to finance.",
+            "ko": "청구 관련 문의는 재무팀으로 보내세요.",
+            "note": "pertain to(~에 관련되다)도 자동사라 수동 분사(pertained)가 안 되고 항상 능동형 pertaining to만 써요."
+          }
         ]
       },
       {
@@ -10246,15 +10395,18 @@
         "traps": [
           {
             "ok": "The hall can accommodate up to 500 guests.",
-            "bad": "The hall can accommodate for 500 guests. (✕ for 불필요)"
+            "bad": "The hall can accommodate for 500 guests. (✕ for 불필요)",
+            "why": "accommodate(~을 수용하다)는 타동사라 전치사 for 없이 바로 대상을 받습니다. (up to는 '최대'라는 부사 표현)"
           },
           {
             "ok": "We will discuss the budget tomorrow.",
-            "bad": "We will discuss about the budget tomorrow. (✕ about 금지)"
+            "bad": "We will discuss about the budget tomorrow. (✕ about 금지)",
+            "why": "discuss 안에 이미 '~에 대해'라는 뜻이 들어 있어 about을 쓰면 틀려요."
           },
           {
             "ok": "Please attend the orientation session.",
-            "bad": "Please attend at the orientation session. (✕ at 금지)"
+            "bad": "Please attend at the orientation session. (✕ at 금지)",
+            "why": "attend(~에 참석하다)는 타동사이므로 전치사 at 없이 the orientation session을 바로 연결해야 합니다."
           }
         ],
         "linkedWords": [
@@ -10485,6 +10637,19 @@
             "ans": "replace",
             "exp": "replace는 타동사로 '~의 후임이 되다'입니다. take the place of에서는 the가 필요합니다."
           }
+        ],
+        "teacherIntro": "앞 단원과 정반대 함정이에요! 한국어로 해석하면 '~에 대해 토론하다(discuss about)', '~에 참석하다(attend at)'처럼 전치사가 붙을 것 같지만, 영어에서는 이미 동사 뜻 안에 그 전치사가 녹아 있어서 전치사를 쓰면 중복 오류가 되는 '완전 타동사'들이에요. 동사 바로 뒤에 명사를 딱 붙여 쓰는 게 핵심입니다.",
+        "walkthrough": [
+          {
+            "en": "We will [discuss] the budget tomorrow.",
+            "ko": "우리는 내일 예산에 대해 논의할 것이다.",
+            "note": "discuss 자체가 '~에 대해 논의하다'라는 뜻이라 about을 넣으면 의미가 겹쳐 틀려요."
+          },
+          {
+            "en": "Please [attend] the orientation session.",
+            "ko": "오리엔테이션 세션에 참석해 주세요.",
+            "note": "attend는 '~에 참석하다'라는 타동사라 전치사 at/to 없이 바로 명사를 받아요."
+          }
         ]
       },
       {
@@ -10549,15 +10714,18 @@
         "traps": [
           {
             "ok": "Applicants will be notified of the result.",
-            "bad": "Applicants will be notified the result. (✕ of 누락)"
+            "bad": "Applicants will be notified the result. (✕ of 누락)",
+            "why": "notify A of B 구조이므로 수동태(be notified) 뒤에도 전치사 of가 빠지면 안 됩니다."
           },
           {
             "ok": "The firm reimburses staff for travel costs.",
-            "bad": "The firm reimburses staff with travel costs. (✕ 보상=for)"
+            "bad": "The firm reimburses staff with travel costs. (✕ 보상=for)",
+            "why": "reimburse A for B(A에게 B 비용을 환급하다)는 보상 대상 앞에 with가 아니라 for를 써요."
           },
           {
             "ok": "Filters prevent users from accessing files.",
-            "bad": "Filters prevent users to access files. (✕ from -ing 필수)"
+            "bad": "Filters prevent users to access files. (✕ from -ing 필수)",
+            "why": "prevent A from -ing가 고정 구문이에요. to access가 아니라 from accessing이 맞습니다."
           }
         ],
         "linkedWords": [
@@ -10789,6 +10957,19 @@
             "ans": "into",
             "exp": "turn A into B(A를 B로 바꾸다)입니다."
           }
+        ],
+        "teacherIntro": "비즈니스 영어에서 'A에게 B를 알려주다/보상하다/막아주다'처럼 사람과 사물을 둘 다 말해야 할 때 쓰는 고정 틀이에요. 특히 토익에서는 이 문장이 수동태(be notified of ~, be reimbursed for ~)로 바뀌어 나올 때 빈칸에 맞는 전치사를 고르는 문제가 단골로 출제돼요. 동사와 전치사를 한 세트로 입에 붙여두세요.",
+        "walkthrough": [
+          {
+            "en": "Applicants will be [notified of] the result.",
+            "ko": "지원자들은 결과를 통보받게 될 것이다.",
+            "note": "notify A of B(A에게 B를 알리다)가 수동태가 되어도 of는 그대로 남아 be notified of로 이어져요."
+          },
+          {
+            "en": "Filters [prevent] users [from accessing] files.",
+            "ko": "필터는 사용자가 파일에 접근하는 것을 막는다.",
+            "note": "prevent A from -ing는 'A가 ~하지 못하게 막다'라는 고정 패턴이에요. to부정사가 아니라 from -ing!"
+          }
         ]
       },
       {
@@ -10853,15 +11034,18 @@
         "traps": [
           {
             "ok": "Full-time staff are eligible for the bonus.",
-            "bad": "Full-time staff are eligible to the bonus. (✕ 명사 앞은 for)"
+            "bad": "Full-time staff are eligible to the bonus. (✕ 명사 앞은 for)",
+            "why": "eligible 뒤에 명사(the bonus)가 올 때는 to가 아니라 for를 씁니다. (to는 뒤에 동사원형이 올 때만!)"
           },
           {
             "ok": "The garage is adjacent to the terminal.",
-            "bad": "The garage is adjacent with the terminal. (✕ to 필수)"
+            "bad": "The garage is adjacent with the terminal. (✕ to 필수)",
+            "why": "adjacent는 with가 아니라 전치사 to와 고정 결합하는 형용사예요."
           },
           {
             "ok": "There is a risk inherent in the system.",
-            "bad": "There is a risk inherent of the system. (✕ in 필수)"
+            "bad": "There is a risk inherent of the system. (✕ in 필수)",
+            "why": "inherent(~에 내재된)는 '안에 들어있다'는 느낌으로 전치사 in과 짝을 이룹니다."
           }
         ],
         "linkedWords": [
@@ -11093,6 +11277,19 @@
             "ans": "for",
             "exp": "be qualified for + 직책(~에 자격을 갖춘)입니다."
           }
+        ],
+        "teacherIntro": "형용사도 동사처럼 자기와 찰떡궁합인 전치사를 정해 두고 써요. 'be eligible for(~할 자격이 있다)', 'be adjacent to(~에 인접하다)'처럼요. 이걸 따로따로 외우지 말고 'be + 형용사 + 전치사' 세 단어를 하나의 단어처럼 소리 내어 읽으며 익히면 시험장에서 해석 없이도 1초 만에 손이 갑니다.",
+        "walkthrough": [
+          {
+            "en": "Full-time staff are [eligible for] the bonus.",
+            "ko": "정규직 직원은 보너스를 받을 자격이 있다.",
+            "note": "뒤에 명사(the bonus)가 오면 eligible for, 동사가 오면 eligible to V로 갈라져요."
+          },
+          {
+            "en": "The garage is [adjacent to] the terminal.",
+            "ko": "주차장은 터미널 바로 옆에 있다.",
+            "note": "adjacent(~에 인접한)는 방향·접촉을 나타내는 전치사 to와 항상 짝을 이뤄요."
+          }
         ]
       },
       {
@@ -11157,15 +11354,18 @@
         "traps": [
           {
             "ok": "Submit the form by Friday.",
-            "bad": "Submit the form until Friday."
+            "bad": "Submit the form until Friday.",
+            "why": "제출은 한 번에 끝나는 완료 동작이므로 '계속 유지'를 뜻하는 until 대신 마감 시점 by를 써야 해요."
           },
           {
             "ok": "He stayed for two weeks.",
-            "bad": "He stayed during two weeks."
+            "bad": "He stayed during two weeks.",
+            "why": "two weeks는 숫자 기간이므로 during(특정 행사/기간명)이 아니라 for와 결합합니다."
           },
           {
             "ok": "The meeting is on Monday at 10 a.m.",
-            "bad": "The meeting is in Monday at 10 a.m."
+            "bad": "The meeting is in Monday at 10 a.m.",
+            "why": "특정 요일(Monday) 앞에는 in이 아니라 on을, 정확한 시각(10 a.m.) 앞에는 at을 씁니다."
           }
         ],
         "linkedWords": [],
@@ -11390,6 +11590,19 @@
             "ans": "on",
             "exp": "특정 날짜 앞에는 on을 씁니다."
           }
+        ],
+        "teacherIntro": "시간 전치사는 한국어로 옮기면 다 '~까지', '~동안'으로 비슷해 보여서 헷갈리기 쉬워요. 그림으로 구분하면 평생 안 잊어버려요! by는 마감선 '딱 한 번 찍고 끝(제출·완료)', until은 그 시점까지 '쭉 계속 유지(체류·영업)', for 뒤엔 '숫자 길이(two weeks)', during 뒤엔 '특정 기간 이름(the meeting)'이 옵니다.",
+        "walkthrough": [
+          {
+            "en": "Submit the form [by Friday].",
+            "ko": "금요일까지 양식을 제출하세요.",
+            "note": "제출(Submit)은 한 번 내면 끝나는 동작이라 마감 기한을 뜻하는 by를 써요."
+          },
+          {
+            "en": "He stayed [for two weeks].",
+            "ko": "그는 2주 동안 머물렀다.",
+            "note": "two weeks처럼 숫자가 들어간 시간의 길이 앞에는 during이 아니라 for를 씁니다."
+          }
         ]
       },
       {
@@ -11449,15 +11662,18 @@
         "traps": [
           {
             "ok": "The bank is across the street.",
-            "bad": "The bank is through the street."
+            "bad": "The bank is through the street.",
+            "why": "through는 터널이나 숲 내부를 '뚫고 지나감'을 뜻해요. 길 건너편 위치는 across가 맞습니다."
           },
           {
             "ok": "The café is between the bank and the bakery.",
-            "bad": "The café is among the bank and the bakery."
+            "bad": "The café is among the bank and the bakery.",
+            "why": "은행과 빵집 '둘 사이'이므로 셋 이상에 쓰는 among이 아니라 between을 써야 해요."
           },
           {
             "ok": "The museum is open throughout the year.",
-            "bad": "The museum is open among the year."
+            "bad": "The museum is open among the year.",
+            "why": "among은 셋 이상의 대상 사이에 쓰고, '일 년 내내'라는 기간 전체는 throughout을 씁니다."
           }
         ],
         "linkedWords": [],
@@ -11682,6 +11898,19 @@
             "ans": "by",
             "exp": "전달 수단은 by + 관사 없는 명사(by mail, by express mail)입니다."
           }
+        ],
+        "teacherIntro": "장소·공간 전치사도 그림으로 이미지화하면 쉬워요. across는 길이나 강 표면을 '가로질러 건너편에', through는 터널·숲 같은 공간 '속을 통과해서', between은 '둘 사이', among은 '셋 이상 사이', throughout은 공간·시간 '구석구석 내내'를 그려보세요.",
+        "walkthrough": [
+          {
+            "en": "The bank is [across the street].",
+            "ko": "은행은 길 건너편에 있다.",
+            "note": "도로 표면을 건너 맞은편 위치를 말할 땐 through가 아니라 across를 써요."
+          },
+          {
+            "en": "The museum is open [throughout the year].",
+            "ko": "박물관은 일 년 내내 문을 연다.",
+            "note": "1월~12월 전체 기간 내내를 뜻할 때는 throughout이 가장 자연스러워요."
+          }
         ]
       },
       {
@@ -11751,15 +11980,18 @@
         "traps": [
           {
             "ok": "Prior to the meeting, please read the agenda.",
-            "bad": "Prior the meeting, please read the agenda."
+            "bad": "Prior the meeting, please read the agenda.",
+            "why": "prior는 반드시 to와 함께 prior to로 써야 '~전에'라는 전치사가 됩니다."
           },
           {
             "ok": "In addition to offering discounts, we ship for free.",
-            "bad": "In addition to offer discounts, we ship for free."
+            "bad": "In addition to offer discounts, we ship for free.",
+            "why": "in addition to의 to는 전치사이므로 동사원형 offer가 아니라 동명사 offering이 와야 해요."
           },
           {
             "ok": "Due to the storm, flights were canceled.",
-            "bad": "Due to it stormed, flights were canceled."
+            "bad": "Due to it stormed, flights were canceled.",
+            "why": "due to는 전치사라 뒤에 명사(the storm)만 올 수 있어요. 주어+동사(it stormed)가 오면 because를 써야 합니다."
           }
         ],
         "linkedWords": [],
@@ -12094,6 +12326,19 @@
             "ans": "track",
             "exp": "be on track for(~을 향해 순조롭게 진행 중이다)가 관용 표현입니다."
           }
+        ],
+        "teacherIntro": "구전치사는 단어 두세 개가 뭉쳐서 '전치사 한 개'처럼 행동하는 표현이에요. prior to(= before), due to(= because of), regarding(= about)처럼 뜻이 통째로 하나라서 쪼개 해석하면 안 돼요. 특히 to로 끝나는 prior to, in addition to 뒤에는 동사원형이 아니라 꼭 명사나 동명사(-ing)가 온다는 점이 토익 최빈출 포인트예요!",
+        "walkthrough": [
+          {
+            "en": "[Prior to] (the meeting), please read the agenda.",
+            "ko": "회의 전에 안건을 읽어 주세요.",
+            "note": "prior 단독으로는 전치사가 못 되고 반드시 prior to가 한 덩어리로 움직여요."
+          },
+          {
+            "en": "[In addition to] (offering discounts), we ship for free.",
+            "ko": "할인을 제공하는 것 외에도 우리는 무료 배송을 한다.",
+            "note": "여기서 to는 to부정사가 아니라 전치사라서 뒤에 동명사 offering이 왔어요."
+          }
         ]
       },
       {
@@ -12148,11 +12393,13 @@
         "traps": [
           {
             "ok": "We postponed launching the product until May.",
-            "bad": "We postponed to launch the product. (✕ to부정사 불가)"
+            "bad": "We postponed to launch the product. (✕ to부정사 불가)",
+            "why": "postpone(연기하다)은 to부정사를 목적어로 받지 않고 반드시 동명사(launching)를 써야 하는 동사예요."
           },
           {
             "ok": "Management considered relocating the office.",
-            "bad": "Management considered to relocate the office. (✕ -ing 필수)"
+            "bad": "Management considered to relocate the office. (✕ -ing 필수)",
+            "why": "consider(고려하다) 역시 동명사 전용 동사이므로 to relocate가 아니라 relocating이 맞습니다."
           }
         ],
         "linkedWords": [
@@ -12379,6 +12626,19 @@
             "ans": "receiving",
             "exp": "appreciate는 동명사를 목적어로 받습니다."
           }
+        ],
+        "teacherIntro": "동사를 명사처럼 쓰고 싶을 때 쓰는 두 가지 방법이 동명사(-ing)와 to부정사(to V)예요. 둘 다 '~하는 것'인데, 앞의 동사 성격에 따라 짝이 갈려요. 보통 '앞으로 할 일(미래 지향: plan, decide, hope, want)'은 to V를 좋아하고, '이미 하던 걸 멈추거나 미루거나 즐기는 것(현재·과거·반복: finish, postpone, enjoy, consider)'은 -ing를 좋아한다고 기억하면 훨씬 잘 외워져요!",
+        "walkthrough": [
+          {
+            "en": "We [postponed launching] the product until May.",
+            "ko": "우리는 제품 출시를 5월까지 연기했다.",
+            "note": "postpone(미루다)은 진행·예정된 일을 뒤로 미루는 동사로 항상 동명사(-ing)만 목적어로 취해요."
+          },
+          {
+            "en": "Management [considered relocating] the office.",
+            "ko": "경영진은 사무실 이전을 검토했다.",
+            "note": "consider(~을 고려하다)는 토익이 가장 사랑하는 동명사 전용 동사예요. to relocate는 절대 불가!"
+          }
         ]
       },
       {
@@ -12443,15 +12703,18 @@
         "traps": [
           {
             "ok": "The manager made us rewrite the report.",
-            "bad": "The manager made us to rewrite the report."
+            "bad": "The manager made us to rewrite the report.",
+            "why": "make는 사역동사이므로 목적어(us) 뒤에 to 없이 동사원형 rewrite가 와야 합니다."
           },
           {
             "ok": "She is old enough to drive.",
-            "bad": "She is enough old to drive."
+            "bad": "She is enough old to drive.",
+            "why": "enough가 형용사/부사를 꾸밀 때는 반드시 '형용사 + enough + to V' 순서(old enough to)로 써야 해요."
           },
           {
             "ok": "They allowed us to leave early.",
-            "bad": "They allowed us leave early."
+            "bad": "They allowed us leave early.",
+            "why": "allow는 사역동사가 아닌 일반 5형식 동사라 목적격 보어 자리에 to부정사(to leave)가 필요합니다."
           }
         ],
         "linkedWords": [],
@@ -12676,6 +12939,19 @@
             "ans": "to give off",
             "exp": "지각동사가 수동태가 되면 동사원형이 to V로 바뀝니다(be seen to V)."
           }
+        ],
+        "teacherIntro": "to부정사는 문장에서 명사·형용사·부사 역할을 다 해내는 만능 도구예요. 특히 '목적어에게 ~하라고 시키다/허락하다'라는 5형식 문장에서 대부분은 to V(allow A to V, ask A to V)를 쓰지만, 강하게 시키는 사역동사(make, have, let)와 보고 듣는 지각동사(see, hear)는 급하고 직접적인 느낌이라 'to를 떼고 동사원형'만 바로 붙인다고 이해하면 헷갈리지 않아요.",
+        "walkthrough": [
+          {
+            "en": "The manager [made] us [rewrite] the report.",
+            "ko": "매니저가 우리에게 보고서를 다시 쓰게 했다.",
+            "note": "사역동사 make + 목적어(us) + 동사원형(rewrite)! to를 넣으면 틀려요."
+          },
+          {
+            "en": "They [allowed] us [to leave] early.",
+            "ko": "그들은 우리가 일찍 퇴근하도록 허락했다.",
+            "note": "allow는 일반 5형식 동사라서 목적어 뒤에 반드시 to leave처럼 to를 붙여야 해요."
+          }
         ]
       },
       {
@@ -12730,11 +13006,13 @@
         "traps": [
           {
             "ok": "Inquiries pertaining to billing go to finance.",
-            "bad": "Inquiries pertained to billing go to finance. (✕ 자동사 pertain은 p.p. 불가)"
+            "bad": "Inquiries pertained to billing go to finance. (✕ 자동사 pertain은 p.p. 불가)",
+            "why": "pertain은 목적어를 갖지 않는 자동사라서 수동 과거분사(pertained)를 만들 수 없어요."
           },
           {
             "ok": "Wooden boxes are stacked against the wall.",
-            "bad": "Wooden boxes are stacking against the wall. (✕ 사물 주어는 수동 상태)"
+            "bad": "Wooden boxes are stacking against the wall. (✕ 사물 주어는 수동 상태)",
+            "why": "나무 상자는 스스로 쌓는 주체가 아니라 쌓여 있는 대상이므로 stacking이 아니라 stacked가 맞습니다."
           }
         ],
         "linkedWords": [
@@ -12964,6 +13242,19 @@
             "ans": "newly hired",
             "exp": "직원은 '새로 고용된' 사람이므로 부사 + p.p.(newly hired)입니다."
           }
+        ],
+        "teacherIntro": "분사는 '동사가 형용사 옷을 입고 명사를 꾸며주는 말'이에요. -ing(현재분사)와 p.p.(과거분사) 중에 뭘 고를지 고민될 땐, 꾸밈을 받는 명사에게 직접 물어보세요! 그 명사가 동작을 '직접 하면 -ing(능동)', 동작을 '당하면 p.p.(수동)'예요. 예를 들어 상자는 스스로 쌓는 게 아니라 '쌓여진' 거니까 stacked(p.p.)가 맞죠.",
+        "walkthrough": [
+          {
+            "en": "[Inquiries] (pertaining to billing) go to finance.",
+            "ko": "청구에 관련된 문의들은 재무팀으로 간다.",
+            "note": "pertain은 자동사라 수동 개념이 없어요. 그래서 늘 능동 분사 pertaining to로 명사를 꾸밉니다."
+          },
+          {
+            "en": "[Wooden boxes] are [stacked] against the wall.",
+            "ko": "나무 상자들이 벽에 기대어 쌓여 있다.",
+            "note": "상자(사물)가 직접 쌓는 게 아니라 사람에 의해 '쌓여진 상태'이므로 수동 분사 stacked가 맞아요."
+          }
         ]
       },
       {
@@ -13023,15 +13314,18 @@
         "traps": [
           {
             "ok": "Located near the station, the hotel is popular.",
-            "bad": "Locating near the station, the hotel is popular."
+            "bad": "Locating near the station, the hotel is popular.",
+            "why": "콤마 뒤 주어(the hotel)는 역 근처에 '위치된' 대상이므로 능동 Locating이 아니라 수동 Located가 맞아요."
           },
           {
             "ok": "Before leaving, please lock the door.",
-            "bad": "Before leave, please lock the door."
+            "bad": "Before leave, please lock the door.",
+            "why": "접속사 Before 뒤에 주어 없이 동사만 남길 때는 분사구문 규칙상 -ing(leaving)로 바꿔야 합니다."
           },
           {
             "ok": "Having finished the report, she went home.",
-            "bad": "Finished the report, she went home."
+            "bad": "Finished the report, she went home.",
+            "why": "뒤에 목적어(the report)가 있고 주어(she)가 직접 끝낸 능동 동작이므로 수동 Finished는 틀립니다."
           }
         ],
         "linkedWords": [],
@@ -13256,6 +13550,19 @@
             "ans": "submitting",
             "exp": "불만 사항을 '제출하는' 능동이고 목적어가 있으므로 when + -ing입니다."
           }
+        ],
+        "teacherIntro": "분사구문은 문장을 짧고 세련되게 줄이는 기술이에요. 'Because the hotel is located near the station, the hotel is popular.'처럼 주어가 두 번 겹치는 문장에서 접속사와 중복 주어를 빼고, 동사를 -ing나 p.p.로 줄인 거죠. 빈칸이 문장 맨 앞에 있고 콤마(,) 뒤에 주어가 나오면, 그 '콤마 뒤 주어'가 동작을 하는지 당하는지만 따지면 끝나요!",
+        "walkthrough": [
+          {
+            "en": "[Located near the station], (the hotel) is popular.",
+            "ko": "역 근처에 위치해 있어서, 그 호텔은 인기가 많다.",
+            "note": "콤마 뒤 주어인 the hotel은 위치 '되어지는(be located)' 대상이므로 과거분사 Located로 시작해요."
+          },
+          {
+            "en": "[Having finished the report], (she) went home.",
+            "ko": "보고서를 다 끝낸 뒤, 그녀는 집에 갔다.",
+            "note": "그녀(she)가 보고서를 직접 '끝낸(목적어 the report 있음)' 능동 동작이므로 과거분사 Finished가 아니라 Having finished예요."
+          }
         ]
       },
       {
@@ -13310,11 +13617,13 @@
         "traps": [
           {
             "ok": "The test faced setbacks; nevertheless, it succeeded.",
-            "bad": "The test faced setbacks, nevertheless it succeeded. (✕ 콤마만으로 절 연결 불가)"
+            "bad": "The test faced setbacks, nevertheless it succeeded. (✕ 콤마만으로 절 연결 불가)",
+            "why": "nevertheless는 접속사가 아니라 부사예요. 콤마(,)만으로 두 문장을 연결하면 문장 접속 오류가 납니다."
           },
           {
             "ok": "Subsequent to the merger, sales rose.",
-            "bad": "Subsequent to the firm merged, sales rose. (✕ 명사구만 결합)"
+            "bad": "Subsequent to the firm merged, sales rose. (✕ 명사구만 결합)",
+            "why": "subsequent to는 전치사구이므로 뒤에 주어+동사(the firm merged)가 올 수 없고 명사(the merger)가 와야 해요."
           }
         ],
         "linkedWords": [
@@ -13543,6 +13852,19 @@
             "ans": "before",
             "exp": "before는 전치사로 -ing를 받을 수 있습니다. by the time은 절이 와야 합니다."
           }
+        ],
+        "teacherIntro": "토익 Part 5에서 학생들이 가장 자주 틀리는 '연결어 3총사'예요. 셋 다 뜻은 비슷한데 문장 속 '권한'이 달라요! ① 전치사(despite, during)는 명사만 데려옴, ② 접속사(although, while)는 주어+동사(절) 두 개를 이어줌, ③ 접속부사(however, nevertheless)는 연결 권한이 아예 없는 부사라서 마침표(.)나 세미콜론(;) 뒤에서만 혼자 쓰여요.",
+        "walkthrough": [
+          {
+            "en": "The test faced setbacks; [nevertheless], it succeeded.",
+            "ko": "그 시험은 난관에 부딪혔다; 그럼에도 성공했다.",
+            "note": "nevertheless는 접속부사라 문장 두 개를 콤마(,)만으로는 못 잇고 세미콜론(;)이 꼭 필요해요."
+          },
+          {
+            "en": "[Subsequent to] (the merger), sales rose.",
+            "ko": "합병 이후에 매출이 올랐다.",
+            "note": "subsequent to는 전치사라서 뒤에 명사(the merger)만 와요. 주어+동사가 오면 after 같은 접속사를 써야 해요."
+          }
         ]
       },
       {
@@ -13607,15 +13929,18 @@
         "traps": [
           {
             "ok": "Unless it rains, we will go.",
-            "bad": "Unless it doesn't rain, we will go."
+            "bad": "Unless it doesn't rain, we will go.",
+            "why": "unless 안에 이미 부정(not)이 포함되어 있어 doesn't를 또 쓰면 이중 부정이 됩니다."
           },
           {
             "ok": "It was such a good idea that we used it.",
-            "bad": "It was so a good idea that we used it."
+            "bad": "It was so a good idea that we used it.",
+            "why": "관사+형용사+명사(a good idea) 앞에는 so가 아니라 such를 써야 해요. (so는 형용사/부사만 단독 수식)"
           },
           {
             "ok": "Speak clearly so that everyone can hear.",
-            "bad": "Speak clearly so as everyone can hear."
+            "bad": "Speak clearly so as everyone can hear.",
+            "why": "'~하도록'이라는 목적을 나타내는 접속사는 so as가 아니라 so that + 주어 + 동사입니다."
           }
         ],
         "linkedWords": [],
@@ -13840,6 +14165,19 @@
             "ans": "whether",
             "exp": "'참석하든 안 하든'은 whether A or not입니다."
           }
+        ],
+        "teacherIntro": "부사절 접속사는 두 문장 사이에 '조건(만약 ~라면)', '양보(비록 ~일지라도)', '목적(~하기 위해서)' 같은 논리 관계를 붙여주는 연결고리예요. 특히 unless는 그 안에 이미 not(만약 ~하지 않으면)이 들어 있어서 뒤에 부정어를 또 쓰면 뜻이 꼬여버려요. 또 '너무 ~해서 …하다'의 so+형/부+that과 such+명사+that의 차이도 꼭 챙기세요.",
+        "walkthrough": [
+          {
+            "en": "[Unless] it rains, we will go.",
+            "ko": "비가 오지 않는다면, 우리는 갈 것이다.",
+            "note": "unless 자체가 'if ~ not'이므로 뒤에 doesn't를 또 넣지 않고 긍정문(it rains)을 써요."
+          },
+          {
+            "en": "It was [such a good idea] [that] we used it.",
+            "ko": "그것은 너무 좋은 아이디어여서 우리가 채택했다.",
+            "note": "뒤에 명사(a good idea)가 살아 있으므로 so가 아니라 명사를 감싸는 such를 써야 해요."
+          }
         ]
       },
       {
@@ -13904,15 +14242,18 @@
         "traps": [
           {
             "ok": "This is the office where I worked last year.",
-            "bad": "This is the office which I worked last year."
+            "bad": "This is the office which I worked last year.",
+            "why": "I worked last year가 완전한 문장이므로 관계대명사 which가 아니라 관계부사 where(또는 in which)가 와야 해요."
           },
           {
             "ok": "What she said was true.",
-            "bad": "That she said was true."
+            "bad": "That she said was true.",
+            "why": "she said 뒤에 목적어가 빠져 있는 불완전한 절이므로, 완전한 절을 이끄는 접속사 That이 아니라 What이 맞습니다."
           },
           {
             "ok": "The bag, which was red, was lost.",
-            "bad": "The bag, that was red, was lost."
+            "bad": "The bag, that was red, was lost.",
+            "why": "콤마(,) 뒤 계속적 용법에서는 관계대명사 that을 쓸 수 없고 which나 who를 써야 해요."
           }
         ],
         "linkedWords": [],
@@ -14137,6 +14478,19 @@
             "ans": "what",
             "exp": "선행사가 없고 need의 목적어가 빠져 있으므로 what(~하는 것)입니다."
           }
+        ],
+        "teacherIntro": "관계사는 앞의 명사(선행사)를 뒤에서 길게 설명해 주는 접착제예요. which를 쓸지 where를 쓸지 헷갈릴 땐 딱 하나만 보세요: '빈칸 뒷문장이 완전한가, 빠져 있는 자리가 있는가?' 주어·목적어 중 하나가 비어 있으면 그 빈자리를 채우는 관계대명사(who/which), 뒷문장이 완벽하면 장소·시간만 덧붙이는 관계부사(where/when)가 정답이에요!",
+        "walkthrough": [
+          {
+            "en": "This is the office [where] (I worked last year).",
+            "ko": "여기가 내가 작년에 일했던 사무실이다.",
+            "note": "I worked last year는 빠진 성분 없이 완전한 문장이에요. 그래서 which가 아니라 관계부사 where가 와요."
+          },
+          {
+            "en": "[What she said] was true.",
+            "ko": "그녀가 말한 것은 사실이었다.",
+            "note": "선행사가 없고 뒷문장(she said ___)에 목적어가 비어 있죠? 이럴 땐 선행사를 품은 what이 정답이에요."
+          }
         ]
       },
       {
@@ -14196,15 +14550,18 @@
         "traps": [
           {
             "ok": "Do you know where she lives?",
-            "bad": "Do you know where does she live?"
+            "bad": "Do you know where does she live?",
+            "why": "다른 문장 안에 들어간 간접의문문은 '의문사 + 주어 + 동사(where she lives)' 어순을 써야 해요."
           },
           {
             "ok": "Whether he comes is unclear.",
-            "bad": "If he comes is unclear."
+            "bad": "If he comes is unclear.",
+            "why": "if는 '~인지 아닌지' 뜻으로 문장 맨 앞 주어 자리에 올 수 없고, whether만 주어 자리에 쓸 수 있습니다."
           },
           {
             "ok": "I believe that he is honest.",
-            "bad": "I believe what he is honest."
+            "bad": "I believe what he is honest.",
+            "why": "he is honest는 빠진 성분이 없는 완전한 문장이므로 what이 아니라 접속사 that으로 이어야 해요."
           }
         ],
         "linkedWords": [],
@@ -14429,6 +14786,19 @@
             "ans": "the meeting will last",
             "exp": "간접의문문은 의문사 + 주어 + 동사 어순입니다."
           }
+        ],
+        "teacherIntro": "명사절은 '주어+동사' 문장 하나를 통째로 묶어 명사(주어·목적어·보어) 자리에 쏙 넣는 거예요. 이때 가장 중요한 규칙 3가지: ① 문장 속에 들어간 의문문은 질문 어순(does she live)이 아니라 평서문 어순(she lives)으로 얌전하게 쓰기! ② '~인지 아닌지'가 주어 자리에 올 땐 if 말고 whether만 쓰기! ③ that 뒤는 완전한 문장, what 뒤는 불완전한 문장!",
+        "walkthrough": [
+          {
+            "en": "Do you know [where she lives]?",
+            "ko": "그녀가 어디 사는지 아세요?",
+            "note": "know의 목적어 자리에 들어간 간접의문문이므로 '의문사 + 주어 + 동사' 어순을 지켜야 해요."
+          },
+          {
+            "en": "[Whether he comes] is unclear.",
+            "ko": "그가 올지 안 올지는 불확실하다.",
+            "note": "문장 맨 앞 주어 자리에서 '~인지 아닌지'를 말할 때는 if를 못 쓰고 whether만 가능해요."
+          }
         ]
       },
       {
@@ -14488,15 +14858,18 @@
         "traps": [
           {
             "ok": "She likes reading, writing, and drawing.",
-            "bad": "She likes reading, writing, and to draw."
+            "bad": "She likes reading, writing, and to draw.",
+            "why": "앞의 reading, writing과 모양을 맞춰야 하므로 to draw가 아니라 동명사 drawing이 와야 해요."
           },
           {
             "ok": "Either Tom or his staff are coming.",
-            "bad": "Either Tom nor his staff are coming."
+            "bad": "Either Tom nor his staff are coming.",
+            "why": "Either의 정해진 짝은 nor가 아니라 or입니다. (nor는 Neither와 짝꿍!)"
           },
           {
             "ok": "The task is simple and quick.",
-            "bad": "The task is simple and quickly."
+            "bad": "The task is simple and quickly.",
+            "why": "be동사(is) 뒤 보어 자리에서 simple(형용사)과 나란히 연결되므로 부사 quickly가 아니라 형용사 quick이 맞아요."
           }
         ],
         "linkedWords": [],
@@ -14721,6 +15094,19 @@
             "ans": "and",
             "exp": "both A and B입니다."
           }
+        ],
+        "teacherIntro": "병렬 구조는 시소 양쪽의 무게를 맞추는 것과 같아요. and, or, but 같은 접속사 앞뒤에는 반드시 '같은 모양(명사-명사, 형용사-형용사, -ing--ing)'이 올라가야 균형이 맞아요. 그리고 상관접속사(both A and B, either A or B, neither A nor B, not only A but also B)는 정해진 짝꿍을 절대 바꾸면 안 돼요!",
+        "walkthrough": [
+          {
+            "en": "She likes [reading], [writing], and [drawing].",
+            "ko": "그녀는 독서, 글쓰기, 그리고 그림 그리기를 좋아한다.",
+            "note": "앞에 reading, writing이 -ing로 나란히 왔으니 마지막도 to draw가 아니라 drawing으로 모양을 맞춰요."
+          },
+          {
+            "en": "[Either] Tom [or] his staff are coming.",
+            "ko": "톰이나 그의 직원들이 올 것이다.",
+            "note": "Either의 짝은 언제나 or예요(nor는 Neither의 짝). 동사 수는 or 뒤(his staff)에 맞춥니다."
+          }
         ]
       },
       {
@@ -14780,15 +15166,18 @@
         "traps": [
           {
             "ok": "If I were you, I would accept the offer.",
-            "bad": "If I am you, I would accept the offer."
+            "bad": "If I am you, I would accept the offer.",
+            "why": "현실과 반대되는 가정(내가 너라면)이므로 직설법 am 대신 가정법 과거 were를 써야 해요."
           },
           {
             "ok": "If we had left earlier, we would have caught the train.",
-            "bad": "If we had left earlier, we would catch the train yesterday."
+            "bad": "If we had left earlier, we would catch the train yesterday.",
+            "why": "yesterday(과거 사실의 반대)이므로 주절도 would catch가 아니라 과거 완료형 would have caught가 맞습니다."
           },
           {
             "ok": "Had I known, I would have called.",
-            "bad": "Had I knew, I would have called."
+            "bad": "Had I knew, I would have called.",
+            "why": "Had I known은 If I had known의 도치이므로 과거형 knew가 아니라 과거분사 known이 와야 해요."
           }
         ],
         "linkedWords": [],
@@ -15013,6 +15402,19 @@
             "ans": "had read",
             "exp": "어제(과거)의 일을 반대로 가정하고 결과는 지금(would know)인 혼합 가정법입니다."
           }
+        ],
+        "teacherIntro": "가정법은 '현실과 반대되는 상상'을 말할 때 쓰는 문법이에요. 영어에서는 '이건 진짜가 아니라 상상이야!'라는 티를 내기 위해 일부러 시제를 한 칸 과거로 밀어서 써요. 지금 사실을 반대로 상상하면 과거시제(If I were ~, would V), 지나간 과거 일을 반대로 상상하면 과거완료(If I had p.p. ~, would have p.p.)! If를 생략하면 Were/Had가 맨 앞으로 튀어나오는 도치도 토익 단골이에요.",
+        "walkthrough": [
+          {
+            "en": "If I [were] you, I [would accept] the offer.",
+            "ko": "내가 너라면 그 제안을 수락할 텐데.",
+            "note": "지금 내가 네가 될 수 없는 상상(가정법 과거)이므로 am이 아니라 were, 뒤엔 would + 동사원형을 써요."
+          },
+          {
+            "en": "[Had I known], I [would have called].",
+            "ko": "내가 알았더라면 전화했을 텐데.",
+            "note": "If I had known에서 If를 빼고 Had를 앞으로 보낸 도치 구문이에요. Had 뒤엔 꼭 과거분사 known!"
+          }
         ]
       },
       {
@@ -15067,11 +15469,13 @@
         "traps": [
           {
             "ok": "It is mandatory that every employee attend the briefing.",
-            "bad": "It is mandatory that every employee attends the briefing. (✕ 3인칭 -s 불가)"
+            "bad": "It is mandatory that every employee attends the briefing. (✕ 3인칭 -s 불가)",
+            "why": "mandatory(의무) 뒤 that절에는 should가 생략되어 주어가 단수여도 3인칭 -s 없이 동사원형 attend를 써요."
           },
           {
             "ok": "Policy requires that all data be encrypted.",
-            "bad": "Policy requires that all data is encrypted. (✕ 동사원형 be 필수)"
+            "bad": "Policy requires that all data is encrypted. (✕ 동사원형 be 필수)",
+            "why": "require(요구하다) 뒤 that절 역시 동사원형이 필수이므로 is가 아니라 be encrypted가 맞습니다."
           }
         ],
         "linkedWords": [
@@ -15300,6 +15704,19 @@
             "ans": "leave",
             "exp": "It is essential that 뒤에는 주어가 no one이어도 동사원형을 씁니다."
           }
+        ],
+        "teacherIntro": "'~해야 한다고 요구/제안/명령하다'라는 문장에서는 that절 안에 사실상 'should(해야 한다)'가 숨어 있어요. 미국식·비즈니스 영어에서는 이 should를 생략해 버리기 때문에, 주어가 3인칭 단수(every employee)여도 -s를 안 붙이고, 시제가 과거여도 무조건 '동사원형(attend, be)'이 남게 됩니다. 처음 보면 어색하지만 원리를 알면 1초 컷 문제예요!",
+        "walkthrough": [
+          {
+            "en": "It is [mandatory] that every employee [(should) attend] the briefing.",
+            "ko": "모든 직원이 브리핑에 참석하는 것이 의무이다.",
+            "note": "mandatory(의무적인)가 '해야 한다'는 당위성을 나타내므로 should가 생략되어 동사원형 attend가 남아요."
+          },
+          {
+            "en": "Policy [requires] that all data [(should) be] encrypted.",
+            "ko": "정책은 모든 데이터가 암호화될 것을 요구한다.",
+            "note": "수동태라도 is가 아니라 동사원형 be + p.p.(be encrypted)가 그대로 옵니다."
+          }
         ]
       },
       {
@@ -15359,15 +15776,18 @@
         "traps": [
           {
             "ok": "This model is much lighter than the old one.",
-            "bad": "This model is very lighter than the old one."
+            "bad": "This model is very lighter than the old one.",
+            "why": "very는 원급(light)만 꾸밀 수 있어요. 비교급(lighter)을 강조할 때는 much/far/even/still을 써야 합니다."
           },
           {
             "ok": "It is as large as ours.",
-            "bad": "It is as larger as ours."
+            "bad": "It is as larger as ours.",
+            "why": "as ~ as 사이에는 비교급(larger)이 아니라 원래 형태인 원급(large)을 넣어야 해요."
           },
           {
             "ok": "The sooner, the better.",
-            "bad": "The soon, the better."
+            "bad": "The soon, the better.",
+            "why": "'~할수록 더 …하다'는 'The 비교급, the 비교급'이므로 soon을 sooner로 바꿔야 합니다."
           }
         ],
         "linkedWords": [],
@@ -15592,6 +16012,19 @@
             "ans": "designers",
             "exp": "one of the + 최상급 + 복수명사입니다."
           }
+        ],
+        "teacherIntro": "비교 구문은 '짝꿍 맞추기'예요. 원급은 as + 원급 + as, 비교급은 -er/more + than, '더 ~할수록 더 …하다'는 The 비교급, the 비교급! 여기서 학생분들이 제일 많이 걸리는 함정이 '비교급 강조'예요. 훨씬 더 크다고 할 때 very bigger는 틀리고, much / even / far / still / a lot만 비교급을 강조할 수 있어요.",
+        "walkthrough": [
+          {
+            "en": "This model is [much lighter than] the old one.",
+            "ko": "이 모델은 구형보다 훨씬 더 가볍다.",
+            "note": "비교급 lighter를 '훨씬'이라고 강조할 땐 very 대신 much(또는 far/even/still)를 써요."
+          },
+          {
+            "en": "[The sooner], [the better].",
+            "ko": "빠를수록 더 좋다.",
+            "note": "'The 비교급, the 비교급' 구문이므로 양쪽 모두 원급(soon)이 아닌 비교급(sooner, better)으로 맞춰요."
+          }
         ]
       },
       {
@@ -15651,15 +16084,18 @@
         "traps": [
           {
             "ok": "The firm updated its policy.",
-            "bad": "The firm updated it's policy."
+            "bad": "The firm updated it's policy.",
+            "why": "it's는 'it is'의 줄임말이에요. '그것의'라는 소유격은 아포스트로피 없는 its가 맞습니다."
           },
           {
             "ok": "She introduced herself.",
-            "bad": "She introduced her."
+            "bad": "She introduced her.",
+            "why": "주어(She)가 자기 자신을 소개한 것이므로 목적격 her(다른 여자)가 아니라 재귀대명사 herself를 써요."
           },
           {
             "ok": "Our prices are lower than those of our rivals.",
-            "bad": "Our prices are lower than that of our rivals."
+            "bad": "Our prices are lower than that of our rivals.",
+            "why": "비교 대상이 복수 명사(prices)이므로 단수 대명사 that이 아니라 복수 대명사 those로 받아야 합니다."
           }
         ],
         "linkedWords": [],
@@ -15884,6 +16320,19 @@
             "ans": "mine",
             "exp": "'나의 것'이라는 소유대명사 mine입니다."
           }
+        ],
+        "teacherIntro": "대명사 문제는 '이 대명사가 문장 속 누구를 가리키는지' 손가락으로 짚어보는 게 핵심이에요. ① 주어와 목적어가 같은 사람이면 -self(재귀대명사: She introduced herself), ② 비교 대상의 명사가 반복될 때 단수면 that of, 복수면 those of로 대신 받아요. ③ its(그것의)와 it's(it is의 줄임말) 혼동도 절대 조심하세요!",
+        "walkthrough": [
+          {
+            "en": "The firm updated [its] policy.",
+            "ko": "그 회사는 자사의 정책을 개정했다.",
+            "note": "명사 policy 앞에서 '그것의'를 뜻하는 소유격은 아포스트로피가 없는 its예요."
+          },
+          {
+            "en": "Our [prices] are lower than [those] of our rivals.",
+            "ko": "우리 가격은 경쟁사들의 가격보다 낮다.",
+            "note": "앞의 복수 명사 prices를 대신 받으므로 단수 that이 아니라 복수 those를 써요."
+          }
         ]
       },
       {
@@ -15943,15 +16392,18 @@
         "traps": [
           {
             "ok": "We need more information.",
-            "bad": "We need more informations."
+            "bad": "We need more informations.",
+            "why": "information은 셀 수 없는 불가산 명사라 복수형 -s를 붙일 수 없습니다."
           },
           {
             "ok": "Almost all employees agreed.",
-            "bad": "Almost employees agreed."
+            "bad": "Almost employees agreed.",
+            "why": "almost는 부사라서 명사를 직접 수식할 수 없고, almost all / almost every 형태로 써야 해요."
           },
           {
             "ok": "Every room has a desk.",
-            "bad": "Every rooms have a desk."
+            "bad": "Every rooms have a desk.",
+            "why": "every는 '모든'이라는 뜻이지만 문법적으로는 단수 취급이라 뒤에 단수 명사(room)와 단수 동사(has)가 옵니다."
           }
         ],
         "linkedWords": [],
@@ -16176,6 +16628,19 @@
             "ans": "a",
             "exp": "brochure는 셀 수 있는 단수 명사라 a가 필요합니다."
           }
+        ],
+        "teacherIntro": "수량 표현은 뒤에 오는 명사가 '하나둘 셀 수 있는가(가산)', '물·정보처럼 못 세는가(불가산)'를 나누는 게임이에요. 특히 토익에서 information, equipment, furniture, advice는 한국어로 셀 수 있을 것 같지만 영어에선 절대 -s를 못 붙이는 대표 불가산 명사예요! 또 every/each 뒤에는 무조건 단수 명사가 옵니다.",
+        "walkthrough": [
+          {
+            "en": "We need more [information].",
+            "ko": "우리는 더 많은 정보가 필요하다.",
+            "note": "information은 불가산 명사라 복수형 -s(informations)나 부정관사 a를 절대 붙이지 않아요."
+          },
+          {
+            "en": "[Almost all] employees agreed.",
+            "ko": "거의 모든 직원이 동의했다.",
+            "note": "almost는 부사라서 명사(employees)를 바로 못 꾸미고 all, every 같은 한정사 앞에 붙어 almost all로 써요."
+          }
         ]
       },
       {
@@ -16235,15 +16700,18 @@
         "traps": [
           {
             "ok": "Never have I seen such a crowd.",
-            "bad": "Never I have seen such a crowd."
+            "bad": "Never I have seen such a crowd.",
+            "why": "부정어 Never가 문장 맨 앞으로 나오면 주어와 조동사를 뒤집어 have I seen으로 도치해야 합니다."
           },
           {
             "ok": "Rarely does he miss a deadline.",
-            "bad": "Rarely he misses a deadline."
+            "bad": "Rarely he misses a deadline.",
+            "why": "부정어 Rarely 뒤 일반동사 문장은 의문문처럼 조동사 does를 주어 앞에 두어 does he miss로 써야 해요."
           },
           {
             "ok": "I don't like it, and neither does she.",
-            "bad": "I don't like it, and neither she does."
+            "bad": "I don't like it, and neither she does.",
+            "why": "'~도 역시 아니다'는 'neither + 동사/조동사 + 주어' 어순이므로 neither does she가 맞습니다."
           }
         ],
         "linkedWords": [],
@@ -16468,6 +16936,19 @@
             "ans": "than",
             "exp": "no sooner A than B(A하자마자 B하다)입니다."
           }
+        ],
+        "teacherIntro": "도치는 '강조하고 싶은 말을 문장 맨 앞으로 확 끌어냈을 때' 일어나는 현상이에요. 특히 Never, Rarely, Seldom 같은 부정어가 맨 앞에 나오면, 문장이 깜짝 놀라서 뒤의 주어와 동사 자리가 의문문처럼 뒤집혀요(조동사 + 주어 + 동사). '나도 그래 / 나도 아니야(so do I / neither does she)'도 똑같이 뒤집힌 어순을 씁니다.",
+        "walkthrough": [
+          {
+            "en": "[Never] [have I seen] such a crowd.",
+            "ko": "나는 이렇게 많은 인파를 본 적이 결코 없다.",
+            "note": "부정어 Never가 맨 앞에 오면서 I have seen이 의문문 어순(have I seen)으로 뒤집혔어요."
+          },
+          {
+            "en": "[Rarely] [does he miss] a deadline.",
+            "ko": "그는 마감일을 놓치는 일이 거의 없다.",
+            "note": "일반동사 miss를 도치할 땐 의문문처럼 조동사 does를 꺼내 'does + 주어 + 동사원형'으로 써요."
+          }
         ]
       },
       {
@@ -16532,15 +17013,18 @@
         "traps": [
           {
             "ok": "The report has not been finished yet.",
-            "bad": "The report has not been finished already."
+            "bad": "The report has not been finished already.",
+            "why": "부정문에서 '아직 ~않다'를 나타낼 때는 already가 아니라 yet을 씁니다."
           },
           {
             "ok": "I can hardly hear you.",
-            "bad": "I can't hardly hear you."
+            "bad": "I can't hardly hear you.",
+            "why": "hardly 자체가 '거의 ~않다'라는 부정어이므로 can't와 함께 쓰면 이중 부정이 되어 틀려요."
           },
           {
             "ok": "He works hard every day.",
-            "bad": "He works hardly every day."
+            "bad": "He works hardly every day.",
+            "why": "hardly는 '거의 ~않다'라는 뜻이에요. '열심히'는 -ly가 없는 hard가 부사 형태입니다."
           }
         ],
         "linkedWords": [],
@@ -16765,6 +17249,19 @@
             "ans": "too",
             "exp": "'예산에 비해 너무 비싼'은 too + 형용사 + for입니다."
           }
+        ],
+        "teacherIntro": "뜻이 비슷하거나 생긴 게 닮아서 한국인이 가장 자주 헷갈리는 부사들이에요. ① already(긍정문: 이미) vs yet(부정문·의문문: 아직), ② hard(열심히·단단히) vs hardly(거의 ~않다, 부정어!), 특히 hardly는 그 자체로 부정 뜻이라 not/can't와 같이 쓰면 이중 부정이 되어 틀려요.",
+        "walkthrough": [
+          {
+            "en": "The report has [not] been finished [yet].",
+            "ko": "그 보고서는 아직 끝나지 않았다.",
+            "note": "부정문(not) 끝에서 '아직'이라고 말할 때는 already가 아니라 yet이 짝꿍이에요."
+          },
+          {
+            "en": "He works [hard] every day.",
+            "ko": "그는 매일 열심히 일한다.",
+            "note": "hard 자체가 '열심히'라는 부사예요. hardly를 쓰면 '일을 거의 안 한다'로 정반대 뜻이 돼요!"
+          }
         ]
       },
       {
@@ -16829,15 +17326,18 @@
         "traps": [
           {
             "ok": "Sales rose for three successive years.",
-            "bad": "Sales rose for three successful years."
+            "bad": "Sales rose for three successful years.",
+            "why": "three years(3년 연속)를 꾸밀 때는 '성공적인(successful)'이 아니라 '연속적인(successive)'이 맞아요."
           },
           {
             "ok": "This is an economical car.",
-            "bad": "This is an economic car."
+            "bad": "This is an economic car.",
+            "why": "economic은 '경제의(경제학/정책)', economical은 '경제적인(가성비 좋고 절약되는)'이라는 뜻이에요."
           },
           {
             "ok": "It cost a considerable amount.",
-            "bad": "It cost a considerate amount."
+            "bad": "It cost a considerate amount.",
+            "why": "considerate는 '배려심 있는'이고, 금액·양이 '상당한'이라는 뜻은 considerable입니다."
           }
         ],
         "linkedWords": [],
@@ -17061,6 +17561,19 @@
             ],
             "ans": "careful",
             "exp": "be동사 뒤 '조심하는'은 careful입니다. caring은 '배려하는'입니다."
+          }
+        ],
+        "teacherIntro": "어근은 같은데 뒤에 붙는 어미(-ful/-ive, -ic/-ical, -able/-ate)에 따라 뜻이 완전히 달라지는 '쌍둥이 혼동 형용사'들이에요. 토익 Part 5 어휘 문제에서 매력적인 오답 보기로 매달 나오기 때문에, 헷갈리는 짝끼리 한국어 뉘앙스 차이를 정확히 비교해서 외워 두는 게 최고의 전략입니다.",
+        "walkthrough": [
+          {
+            "en": "Sales rose for three [successive] years.",
+            "ko": "매출이 3년 연속으로 상승했다.",
+            "note": "successful은 '성공적인', successive는 '연속적인'! 3년 연속을 말할 땐 successive가 맞아요."
+          },
+          {
+            "en": "It cost a [considerable] amount.",
+            "ko": "그것은 상당한 비용이 들었다.",
+            "note": "considerate는 '사려 깊은(사람 성격)', considerable은 '상당한(양·금액)'이에요."
           }
         ]
       }
