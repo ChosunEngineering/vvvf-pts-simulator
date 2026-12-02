@@ -2754,7 +2754,7 @@
     function vbNormalizeSpeechText(raw) {
       let s = String(raw || '').trim();
       if (!s) return '';
-      s = s.replace(/\s*->\s*/g, ', ');
+      s = s.replace(/\s*(?:->|→|↔)\s*/g, ', ');
       s = s.replace(/\(\s*\d+\s*\)/g, ' ');
       s = s.replace(/\b(?:n|v|a|ad|adv|adj|prep|conj)\)/gi, ' ');
       s = s.replace(/[가-힣ㄱ-ㅎㅏ-ㅣ]+/g, ' ');
@@ -2767,14 +2767,98 @@
 
     function vbSelectEnglishVoice(lang) {
       if (!vbCachedVoices.length) vbRefreshVoices();
-      if (!vbCachedVoices.length) return null;
-      const target = String(lang || 'en-US').toLowerCase();
-      const exact = vbCachedVoices.filter(v => (v.lang || '').toLowerCase() === target);
-      const prefix = vbCachedVoices.filter(v => (v.lang || '').toLowerCase().startsWith(target.slice(0, 2)));
-      const pool = exact.length ? exact : prefix;
-      if (!pool.length) return null;
-      const preferred = pool.find(v => /google|samantha|daniel|alex|aria|jenny|guy|natural|enhanced/i.test(v.name || ''));
-      return preferred || pool[0];
+      if (!vbCachedVoices.length) return { voice: null, exactRegion: false };
+      const target = String(lang || 'en-US').replace(/_/g, '-').toLowerCase();
+      const normLang = (v) => String(v.lang || '').replace(/_/g, '-').toLowerCase();
+      const regionRx = target === 'en-gb'
+        ? /uk|british|great britain|daniel|martha|arthur|serena|libby|sonia|ryan|oliver|kate/i
+        : target === 'en-au'
+          ? /au|australia|karen|catherine|gordon|natasha|william|lee/i
+          : /us|united states|samantha|alex|aria|jenny|guy|allison|ava|zoe|nicky/i;
+      const exact = vbCachedVoices.filter(v => normLang(v) === target || normLang(v).startsWith(target + '-'));
+      const byName = !exact.length ? vbCachedVoices.filter(v => normLang(v).startsWith('en') && regionRx.test(v.name || '')) : [];
+      const regionPool = exact.length ? exact : byName;
+      if (regionPool.length) {
+        const preferred = regionPool.find(v => /google|natural|enhanced|premium|samantha|daniel|karen|aria|sonia|natasha/i.test(v.name || ''));
+        return { voice: preferred || regionPool[0], exactRegion: true };
+      }
+      const anyEn = vbCachedVoices.filter(v => normLang(v).startsWith('en'));
+      if (!anyEn.length) return { voice: null, exactRegion: false };
+      return { voice: anyEn[0], exactRegion: false };
+    }
+
+    // VocaBridge v9.5: 서버형 Kokoro-82M 스튜디오 AI 성우 (사용자 다운로드 0 MB · 7일 캐시 · 오프라인 시 로컬 자동 폴백)
+    const VB_KOKORO_ENDPOINT = 'https://hvhnapepzrtnpxwvbmat.supabase.co/functions/v1/kokoro-tts';
+    const VB_KOKORO_LS_KEY = 'vb_server_kokoro_v1';
+    const vbKokoroAudioCache = new Map();
+
+    function vbIsServerKokoroOn() {
+      try { return localStorage.getItem(VB_KOKORO_LS_KEY) !== '0'; } catch (e) { return true; }
+    }
+
+    function vbKokoroVoiceForLang(lang) {
+      const t = String(lang || 'en-US').replace(/_/g, '-').toLowerCase();
+      if (t.startsWith('en-gb')) return 'bf_emma';
+      if (t.startsWith('en-au')) return 'bm_george';
+      return 'af_heart';
+    }
+
+    function vbUpdateKokoroButtons() {
+      const on = vbIsServerKokoroOn();
+      document.querySelectorAll('[data-kokoro-toggle]').forEach((btn) => {
+        btn.textContent = on ? 'AI 성우 ON' : 'AI 성우 OFF';
+        btn.style.background = on ? '#059669' : '';
+        btn.style.color = on ? '#fff' : '';
+      });
+    }
+
+    async function vbPlayServerKokoro(cleanText, lang, rate, markerId, myToken) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+      if (cleanText.length > 580) return false;
+      const voice = vbKokoroVoiceForLang(lang);
+      const speed = Math.max(0.6, Math.min(1.35, Number(rate) || 0.95));
+      const cacheKey = `${voice}|${speed.toFixed(2)}|${cleanText}`;
+      try {
+        let blobUrl = vbKokoroAudioCache.get(cacheKey);
+        if (!blobUrl) {
+          state.speakingId = markerId;
+          updateSpeakingVisuals();
+          const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+          const tid = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+          const q = new URLSearchParams({ text: cleanText, voice, speed: speed.toFixed(2) });
+          const res = await fetch(`${VB_KOKORO_ENDPOINT}?${q.toString()}`, ctrl ? { signal: ctrl.signal } : undefined);
+          if (tid) clearTimeout(tid);
+          if (!res.ok) return false;
+          const ct = (res.headers && res.headers.get('content-type')) || '';
+          if (!ct.includes('audio')) return false;
+          const blob = await res.blob();
+          if (myToken !== vbSpeakToken) return true;
+          blobUrl = URL.createObjectURL(blob);
+          if (vbKokoroAudioCache.size >= 150) {
+            const oldest = vbKokoroAudioCache.keys().next().value;
+            try { URL.revokeObjectURL(vbKokoroAudioCache.get(oldest)); } catch (e) {}
+            vbKokoroAudioCache.delete(oldest);
+          }
+          vbKokoroAudioCache.set(cacheKey, blobUrl);
+        }
+        if (myToken !== vbSpeakToken) return true;
+        const audio = new Audio(blobUrl);
+        vbCurrentAudio = audio;
+        state.speakingId = markerId;
+        updateSpeakingVisuals();
+        const done = () => {
+          if (myToken !== vbSpeakToken) return;
+          vbCurrentAudio = null;
+          state.speakingId = null;
+          updateSpeakingVisuals();
+        };
+        audio.onended = done;
+        audio.onerror = done;
+        await audio.play();
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     function speakText(text, lang = 'en-US', rate = 0.95, markerId = null) {
@@ -2789,14 +2873,40 @@
         const synth = window.speechSynthesis;
         const wasBusy = Boolean(synth.speaking || synth.pending);
         vbStopAllAudio();
+        if (vbIsServerKokoroOn() && typeof fetch === 'function') {
+          vbPlayServerKokoro(cleanText, lang, rate, markerId, myToken).then((ok) => {
+            if (!ok && myToken === vbSpeakToken) {
+              // 서버 오프라인·지연 시 로컬 영어 음성으로 즉시 무중단 폴백
+              try { if (synth.paused) synth.resume(); } catch (e) {}
+              const utter = new SpeechSynthesisUtterance(cleanText);
+              utter.lang = lang;
+              utter.rate = Math.max(0.5, Math.min(1.5, Number(rate) || 0.95));
+              const pick = vbSelectEnglishVoice(lang);
+              if (pick.voice) utter.voice = pick.voice;
+              window.__vbCurrentUtter = utter;
+              state.speakingId = markerId;
+              updateSpeakingVisuals();
+              const clearFallback = () => {
+                if (myToken !== vbSpeakToken) return;
+                window.__vbCurrentUtter = null;
+                state.speakingId = null;
+                updateSpeakingVisuals();
+              };
+              utter.onend = clearFallback;
+              utter.onerror = clearFallback;
+              synth.speak(utter);
+            }
+          });
+          return;
+        }
         const startSpeak = () => {
           if (myToken !== vbSpeakToken) return;
           try { if (synth.paused) synth.resume(); } catch (e) {}
           const utter = new SpeechSynthesisUtterance(cleanText);
           utter.lang = lang;
           utter.rate = Math.max(0.5, Math.min(1.5, Number(rate) || 0.95));
-          const voice = vbSelectEnglishVoice(lang);
-          if (voice) utter.voice = voice;
+          const pick = vbSelectEnglishVoice(lang);
+          if (pick.voice) utter.voice = pick.voice;
           window.__vbCurrentUtter = utter;
           state.speakingId = markerId;
           updateSpeakingVisuals();
@@ -7042,9 +7152,15 @@
         const entry = arr[0];
         let ipa = entry.phonetic || '';
         let audioUrl = '';
+        const audioUrls = { us: '', uk: '', au: '' };
         (entry.phonetics || []).forEach(p => {
           if (!ipa && p.text) ipa = p.text;
-          if (!audioUrl && p.audio && p.audio.startsWith('https://')) audioUrl = p.audio;
+          if (p.audio && p.audio.startsWith('https://')) {
+            if (!audioUrl) audioUrl = p.audio;
+            if (/-us\.mp3/i.test(p.audio)) audioUrls.us = p.audio;
+            else if (/-uk\.mp3/i.test(p.audio)) audioUrls.uk = p.audio;
+            else if (/-au\.mp3/i.test(p.audio)) audioUrls.au = p.audio;
+          }
         });
         let exampleEn = '';
         let definitionEn = '';
@@ -20535,6 +20651,14 @@
           state.studentTab = 'study';
           saveState();
           render();
+          return;
+        }
+                const kBtn = e.target && e.target.closest ? e.target.closest('[data-kokoro-toggle]') : null;
+        if (kBtn) {
+          const next = !vbIsServerKokoroOn();
+          try { localStorage.setItem(VB_KOKORO_LS_KEY, next ? '1' : '0'); } catch (e2) {}
+          vbUpdateKokoroButtons();
+          showToast(next ? '서버형 AI 성우(Kokoro-82M)를 켰습니다. US/UK/AU 스튜디오 음성으로 재생됩니다.' : '기기 기본 음성 모드로 전환했습니다.', 'info');
           return;
         }
         const exp = e.target && e.target.closest ? e.target.closest('#btn-export-backup') : null;
