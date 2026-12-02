@@ -2544,8 +2544,11 @@
 
 
     // VocaBridge v9.4: IndexedDB 비동기 미러 저장소 + 1클릭 JSON 백업/복원
+    let vbIdbPromise = null;
+    let vbIdbWriteTimer = null;
     function vbIdbOpen() {
-      return new Promise((resolve) => {
+      if (vbIdbPromise) return vbIdbPromise;
+      vbIdbPromise = new Promise((resolve) => {
         if (typeof indexedDB === 'undefined') { resolve(null); return; }
         try {
           const req = indexedDB.open('vocabridge_idb_v1', 1);
@@ -2557,15 +2560,20 @@
           req.onerror = () => resolve(null);
         } catch (e) { resolve(null); }
       });
+      return vbIdbPromise;
     }
     function vbIdbMirrorSave(key, payloadStr) {
-      vbIdbOpen().then((db) => {
-        if (!db) return;
-        try {
-          const tx = db.transaction('kv', 'readwrite');
-          tx.objectStore('kv').put(payloadStr, key);
-        } catch (e) {}
-      });
+      if (vbIdbWriteTimer) clearTimeout(vbIdbWriteTimer);
+      vbIdbWriteTimer = setTimeout(() => {
+        vbIdbWriteTimer = null;
+        vbIdbOpen().then((db) => {
+          if (!db) return;
+          try {
+            const tx = db.transaction('kv', 'readwrite');
+            tx.objectStore('kv').put(payloadStr, key);
+          } catch (e) {}
+        });
+      }, 250);
     }
     async function vbIdbMirrorLoad(key) {
       const db = await vbIdbOpen();
@@ -2642,6 +2650,9 @@
           grammarSession: state.grammarSession,
           activeGrammarId: state.activeGrammarId,
           grammarView: state.grammarView,
+          part6Answers: state.part6Answers || {},
+          part6Idx: state.part6Idx || 0,
+          dailyGoal: state.dailyGoal || 20,
           dailyLog: state.dailyLog,
           darkMode: state.darkMode,
           largeText: state.largeText,
@@ -18007,7 +18018,7 @@
       state.grammarSrs = normalizeGrammarSrs(state.grammarSrs);
       if (!Array.isArray(state.grammarMocks)) state.grammarMocks = [];
       if (!GRAMMAR_UNIT_MAP[state.activeGrammarId]) state.activeGrammarId = GRAMMAR_GROUPS[0].units[0];
-      if (!['home', 'concept', 'practice'].includes(state.grammarView)) state.grammarView = 'home';
+      if (!['home', 'concept', 'practice', 'part6'].includes(state.grammarView)) state.grammarView = 'home';
       const ss = state.grammarSession;
       if (ss && (typeof ss !== 'object' || !Array.isArray(ss.keys) || !ss.keys.length || !ss.keys.every((k) => getGrammarItem(k)))) {
         state.grammarSession = null;
@@ -18496,6 +18507,7 @@
           <div class="vb-p6-passage">${bodyHtml}</div>
           <div style="display:flex;gap:8px;margin:10px 0 18px;">
             <button type="button" class="vb-g-btn" data-p6-toggle-ko>${state.part6ShowKo ? '전체 해석 숨기기' : '전체 해석 보기'}</button>
+            <button type="button" class="vb-g-btn" data-p6-reset="${p.id}">이 지문 다시 풀기</button>
             <button type="button" class="vb-g-btn" data-speak-word="${esc(p.body.replace(/\[\d+\]/g, 'blank'))}" data-speak-lang="en-US" data-speak-rate="0.92" data-speak-marker="p6-read">지문 듣기</button>
           </div>
           ${state.part6ShowKo ? `<div class="vb-g-coach-tip" style="margin-bottom:18px;"><b>전문 해석</b><br>${esc(p.ko).replace(/\n/g, '<br>')}</div>` : ''}
@@ -18976,6 +18988,7 @@
     // ----- 이벤트 -----------------------------------------------------------------------
     function bindGrammarEvents() {
       const goUnit = (uid) => {
+        state.grammarLessonTab = 'concept';
         if (uid === 'home') { state.grammarSession = null; state.grammarView = 'home'; render(); window.scrollTo({ top: 0 }); return; }
         if (!GRAMMAR_UNIT_MAP[uid]) return;
         stopGrammarMockTimer();
@@ -18998,8 +19011,55 @@
       });
       document.querySelectorAll('[data-grammar-view]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.grammarView = btn.getAttribute('data-grammar-view') === 'practice' ? 'practice' : 'concept';
+          const gv = btn.getAttribute('data-grammar-view');
+          state.grammarView = (gv === 'practice' || gv === 'part6') ? gv : 'concept';
           state.grammarSession = null;
+          render();
+        });
+      });
+      document.querySelectorAll('[data-g-ltab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.grammarLessonTab = btn.getAttribute('data-g-ltab') || 'concept';
+          render();
+        });
+      });
+      document.querySelectorAll('[data-p6-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.part6Idx = parseInt(btn.getAttribute('data-p6-idx'), 10) || 0;
+          state.part6ShowKo = false;
+          saveState();
+          render();
+        });
+      });
+      document.querySelectorAll('[data-p6-toggle-ko]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.part6ShowKo = !state.part6ShowKo;
+          render();
+        });
+      });
+      document.querySelectorAll('[data-p6-ans]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!state.part6Answers || typeof state.part6Answers !== 'object') state.part6Answers = {};
+          state.part6Answers[btn.getAttribute('data-p6-ans')] = btn.getAttribute('data-p6-opt');
+          saveState();
+          render();
+        });
+      });
+      document.querySelectorAll('[data-p6-reset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pid = btn.getAttribute('data-p6-reset');
+          if (state.part6Answers && pid) {
+            Object.keys(state.part6Answers).forEach((k) => { if (k.startsWith(pid + ':')) delete state.part6Answers[k]; });
+            saveState();
+            render();
+          }
+        });
+      });
+      document.querySelectorAll('[data-g-autospeak-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cur = localStorage.getItem('vb_g_autospeak') !== '0';
+          localStorage.setItem('vb_g_autospeak', cur ? '0' : '1');
+          if (typeof showToast === 'function') showToast(cur ? '정답 문장 자동 낭독을 껐습니다.' : '정답 문장 자동 낭독을 켰습니다.', 'info');
           render();
         });
       });
@@ -20460,11 +20520,51 @@
     })();
 
     
+    
+    // VocaBridge v9.4.1: 전역 위임 리스너 (거머리 집중 · JSON 백업/복원 · IDB 자동 복구)
+    (function initVocaBridgeUtilityHandlers() {
+      if (typeof document === 'undefined') return;
+      document.addEventListener('click', (e) => {
+        const leech = e.target && e.target.closest ? e.target.closest('#btn-study-leech') : null;
+        if (leech) {
+          const leechIds = Object.keys(state.fsrs || {}).filter((id) => (state.fsrs[id]?.lapses || 0) >= 3 && wordByIdMap.has(id));
+          if (!leechIds.length) { showToast('현재 3회 이상 반복 오답(거머리) 단어가 없습니다.', 'info'); return; }
+          state.studyListIds = leechIds;
+          state.studyIndex = 0;
+          state.studyRevealed = false;
+          state.studentTab = 'study';
+          saveState();
+          render();
+          return;
+        }
+        const exp = e.target && e.target.closest ? e.target.closest('#btn-export-backup') : null;
+        if (exp) { vbExportBackupJson(); return; }
+      });
+      document.addEventListener('change', (e) => {
+        if (e.target && e.target.id === 'inp-import-backup') {
+          vbImportBackupJson(e.target.files && e.target.files[0]);
+        }
+      });
+      // localStorage가 비었을 때 IndexedDB 미러에서 자동 복구
+      try {
+        if (!localStorage.getItem(STORAGE_KEY) && typeof vbIdbMirrorLoad === 'function') {
+          vbIdbMirrorLoad(STORAGE_KEY).then((raw) => {
+            if (!raw) return;
+            try {
+              localStorage.setItem(STORAGE_KEY, raw);
+              if (typeof showToast === 'function') showToast('IndexedDB 백업에서 학습 기록을 복구했습니다.', 'info');
+            } catch (e) {}
+          });
+        }
+      } catch (e) {}
+    })();
+
     // VocaBridge v9.4: 모바일 한 손 스와이프 복습 (좌=다시, 우=알아요, 상=뜻 확인)
     (function initStudySwipeGestures() {
       if (typeof document === 'undefined') return;
       let sx = 0, sy = 0, tracking = false;
       document.addEventListener('touchstart', (e) => {
+        if (state.studentTab !== 'study' || document.getElementById('vb-onboard-sheet')) { tracking = false; return; }
         const card = e.target && e.target.closest ? e.target.closest('.vb-study-card') : null;
         if (!card || (e.target.closest && e.target.closest('button,input,textarea,a,select'))) { tracking = false; return; }
         const t = e.touches && e.touches[0];
