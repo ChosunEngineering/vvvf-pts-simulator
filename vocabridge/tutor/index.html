@@ -5243,16 +5243,7 @@
         });
       }
 
-      // Speak word buttons
-      document.querySelectorAll('[data-speak-word]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const text = btn.getAttribute('data-speak-word');
-          const lang = btn.getAttribute('data-speak-lang') || 'en-US';
-          const rate = parseFloat(btn.getAttribute('data-speak-rate') || '0.95');
-          const marker = btn.getAttribute('data-speak-marker') || null;
-          speakText(text, lang, rate, marker);
-        });
-      });
+      // Speak word buttons are handled once via unified document-level delegation (avoids double-fire / playRealNativeAudio hijacking)
 
       // Open single-word screen from any word (preserves current study deck when jumping to confusables/family!)
       document.querySelectorAll('[data-open-study]').forEach(btn => {
@@ -21452,8 +21443,12 @@
           return;
         }
         const speakBtn = e.target.closest('[data-speak-word]');
-        if (speakBtn && typeof playRealNativeAudio === 'function') {
-          playRealNativeAudio(speakBtn.dataset.speakWord, 'lute');
+        if (speakBtn && typeof speakText === 'function') {
+          const text = speakBtn.getAttribute('data-speak-word');
+          const lang = speakBtn.getAttribute('data-speak-lang') || 'en-US';
+          const rate = parseFloat(speakBtn.getAttribute('data-speak-rate') || '0.95');
+          const marker = speakBtn.getAttribute('data-speak-marker') || null;
+          speakText(text, lang, rate, marker);
           return;
         }
         const navBtn = e.target.closest('[data-study-nav]');
