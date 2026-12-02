@@ -1118,6 +1118,15 @@
     html.dark .vb-g-coach-tip{background:#1E222A;color:#B4BAC4}
     html.dark .vb-g-coach-tip b{color:#34D399}
     html.dark .vb-m-pair{background:#1E222A;color:#F3F4F6}
+
+    /* VocaBridge v9.4: Part 6 Passage Reader & Backup/Leech Controls */
+    .vb-p6-passage{background:#F5F6F8;border-radius:14px;padding:16px 18px;font-size:14.5px;line-height:1.85;color:#17191E;white-space:normal}
+    .vb-p6-qs{display:grid;gap:18px}
+    .vb-p6-q{padding-top:14px;border-top:1px solid rgba(23,25,30,.08)}
+    .vb-p6-qnum{font-size:12.5px;font-weight:800;color:#047857}
+    html.dark .vb-p6-passage{background:#1E222A;color:#F3F4F6}
+    html.dark .vb-p6-q{border-top-color:rgba(255,255,255,.08)}
+    html.dark .vb-p6-qnum{color:#34D399}
     /* @vb-shared-css:nav-ui:end */
 </style>
 </head>
@@ -2531,6 +2540,79 @@
       stopAutoPlay();
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
       state.speakingId = null;
+    }
+
+
+    // VocaBridge v9.4: IndexedDB 비동기 미러 저장소 + 1클릭 JSON 백업/복원
+    function vbIdbOpen() {
+      return new Promise((resolve) => {
+        if (typeof indexedDB === 'undefined') { resolve(null); return; }
+        try {
+          const req = indexedDB.open('vocabridge_idb_v1', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+    function vbIdbMirrorSave(key, payloadStr) {
+      vbIdbOpen().then((db) => {
+        if (!db) return;
+        try {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(payloadStr, key);
+        } catch (e) {}
+      });
+    }
+    async function vbIdbMirrorLoad(key) {
+      const db = await vbIdbOpen();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('kv', 'readonly');
+          const req = tx.objectStore('kv').get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+    function vbExportBackupJson() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || '{}';
+        const blob = new Blob([raw], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `vocabridge-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('학습 데이터 백업 파일(JSON)을 다운로드했습니다.', 'success');
+      } catch (e) {
+        showToast('백업 파일을 만들 수 없습니다.', 'error');
+      }
+    }
+    function vbImportBackupJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+          const str = JSON.stringify(parsed);
+          localStorage.setItem(STORAGE_KEY, str);
+          vbIdbMirrorSave(STORAGE_KEY, str);
+          showToast('백업 데이터를 복원했습니다. 새로고침합니다.', 'success');
+          setTimeout(() => location.reload(), 600);
+        } catch (e) {
+          showToast('올바른 VocaBridge 백업 JSON 파일이 아닙니다.', 'error');
+        }
+      };
+      reader.readAsText(file);
     }
 
     function saveState() {
@@ -4545,6 +4627,9 @@
               <p class="text-xs text-slate-500">시험에서 틀렸거나 별표를 누른 단어가 자동으로 모입니다.</p>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button id="btn-study-leech" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50">반복 오답(거머리) 집중</button>
+              <button id="btn-export-backup" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50">JSON 백업</button>
+              <label class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 cursor-pointer">백업 복원<input id="inp-import-backup" type="file" accept=".json" class="hidden" /></label>
               <button id="btn-study-fsrs-due" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 flex items-center gap-1.5">
                 <i data-lucide="brain" class="w-4 h-4"></i>
                 <span>오늘 복습 (${getFsrsDueWordIds().length})</span>
@@ -17592,6 +17677,327 @@
     const GRAMMAR_LEVEL_LABEL = { new: '시작 전', few: '기록 적음', weak: '약함', ok: '보통', strong: '탄탄함' };
     const GRAMMAR_KIND_LABEL = { practice: '단원 연습', retry: '틀린 문제 다시 풀기', review: '문법 복습', mock: '실전 Part 5 모의' };
     let grammarMockTimer = null;
+    const PART6_PASSAGES = [
+      {
+        "id": "p6-1",
+        "tag": "이메일 · 사내 공지",
+        "title": "사내 클라우드 저장소 이전 안내",
+        "body": "To: All Staff\nFrom: IT Support\nSubject: Cloud Storage Migration\n\nStarting next Monday, our company will [131] its document storage to a faster cloud platform. All project folders currently saved on the local server will be transferred automatically over the weekend. [132], employees do not need to back up their shared drives manually. [133]. If you notice any missing files after Monday morning, please submit a [134] through the internal help desk.",
+        "ko": "수신: 전 직원 / 발신: IT 지원팀 / 제목: 클라우드 저장소 이전\n다음 주 월요일부터 당사는 문서 저장소를 더 빠른 클라우드 플랫폼으로 이전합니다. 현재 로컬 서버에 저장된 모든 프로젝트 폴더는 주말 동안 자동으로 옮겨집니다. 따라서 직원들은 공유 드라이브를 수동으로 백업할 필요가 없습니다. 다만 개인 바탕화면에 저장된 파일은 별도로 업로드해야 합니다. 월요일 오전 이후 누락된 파일이 보이면 사내 헬프 데스크로 요청서를 제출해 주세요.",
+        "questions": [
+          {
+            "num": 131,
+            "opts": [
+              "migrate",
+              "migration",
+              "migrating",
+              "migrated"
+            ],
+            "ans": "migrate",
+            "exp": "조동사 will 뒤이므로 동사원형 migrate가 와야 합니다."
+          },
+          {
+            "num": 132,
+            "opts": [
+              "Therefore",
+              "However",
+              "Instead",
+              "Otherwise"
+            ],
+            "ans": "Therefore",
+            "exp": "주말에 자동 이전되므로 '따라서(Therefore)' 수동 백업이 필요 없다는 인과 관계입니다."
+          },
+          {
+            "num": 133,
+            "opts": [
+              "However, files saved on your personal desktop must be uploaded separately.",
+              "The cafeteria will offer a new breakfast menu starting in June.",
+              "Our quarterly sales exceeded projections by twelve percent.",
+              "Please return your visitor badge to the front lobby desk."
+            ],
+            "ans": "However, files saved on your personal desktop must be uploaded separately.",
+            "exp": "[문장 삽입] 공유 드라이브는 자동 백업되지만 '개인 바탕화면 파일은 별도 업로드 필요'라는 예외 안내가 자연스럽게 이어집니다."
+          },
+          {
+            "num": 134,
+            "opts": [
+              "request",
+              "requested",
+              "requesting",
+              "requests"
+            ],
+            "ans": "request",
+            "exp": "부정관사 a 뒤이므로 단수 가산명사 request가 정답입니다."
+          }
+        ]
+      },
+      {
+        "id": "p6-2",
+        "tag": "고객 안내 · 배송 지연",
+        "title": "주문 상품 배송 지연 사과 및 보상",
+        "body": "Dear Ms. Park,\n\nThank you for your recent order with Harbor Home Goods. Due to an unexpected port delay, your dining table set will arrive three days [135] than originally scheduled. We sincerely apologize for any [136] this may cause. [137]. To express our appreciation for your patience, we have applied a 15 percent credit [138] your next purchase.",
+        "ko": "박 고객님께,\n하버 홈 굿즈에 주문해 주셔서 감사합니다. 예상치 못한 항만 지연으로 식탁 세트가 원래 예정보다 3일 늦게 도착할 예정입니다. 이로 인해 발생할 수 있는 불편에 진심으로 사과드립니다. 새 예상 배송일은 10월 14일 금요일입니다. 기다려 주신 감사 표시로 다음 구매에 사용하실 15% 적립금을 적용해 드렸습니다.",
+        "questions": [
+          {
+            "num": 135,
+            "opts": [
+              "later",
+              "late",
+              "latest",
+              "lately"
+            ],
+            "ans": "later",
+            "exp": "뒤에 비교 대상 than이 있으므로 비교급 later가 정답입니다."
+          },
+          {
+            "num": 136,
+            "opts": [
+              "inconvenience",
+              "inconvenient",
+              "inconveniently",
+              "convenient"
+            ],
+            "ans": "inconvenience",
+            "exp": "한정사 any 뒤 명사 자리이며, 사과 대상이므로 '불편(inconvenience)'이 맞습니다."
+          },
+          {
+            "num": 137,
+            "opts": [
+              "Your new estimated delivery date is Friday, October 14.",
+              "We no longer manufacture wooden outdoor chairs.",
+              "Our downtown showroom opens at nine every morning.",
+              "Please attach your résumé when applying online."
+            ],
+            "ans": "Your new estimated delivery date is Friday, October 14.",
+            "exp": "[문장 삽입] 3일 지연 사과 뒤에 '새 예상 배송일 안내'가 흐름상 가장 적절합니다."
+          },
+          {
+            "num": 138,
+            "opts": [
+              "toward",
+              "between",
+              "among",
+              "during"
+            ],
+            "ans": "toward",
+            "exp": "apply a credit toward(~에 크레딧/적립금을 적용하다)는 토익 단골 전치사 연어입니다."
+          }
+        ]
+      },
+      {
+        "id": "p6-3",
+        "tag": "보도자료 · 신제품",
+        "title": "친환경 배터리 기술 출시 발표",
+        "body": "SEOUL — GreenVolt Motors today unveiled a lightweight battery pack [139] to extend electric vehicle range by 25 percent. Engineers spent four years testing the new cells under extreme temperatures to [140] durability. [141]. Mass production will begin at the Ulsan plant next spring, [142] full commercial deliveries starting in August.",
+        "ko": "서울 — 그린볼트 모터스는 전기차 주행거리를 25% 늘리도록 설계된 경량 배터리 팩을 오늘 공개했다. 엔지니어들은 내구성을 보장하기 위해 극한 온도에서 새 셀을 4년간 시험했다. 이 기술은 충전 시간도 거의 절반으로 단축한다. 내년 봄 울산 공장에서 양산이 시작되며, 8월부터 본격적인 상용 인도가 개시된다.",
+        "questions": [
+          {
+            "num": 139,
+            "opts": [
+              "designed",
+              "designing",
+              "design",
+              "designs"
+            ],
+            "ans": "designed",
+            "exp": "앞의 명사 battery pack을 뒤에서 꾸미는 과거분사(설계된) designed가 맞습니다."
+          },
+          {
+            "num": 140,
+            "opts": [
+              "ensure",
+              "assure",
+              "insist",
+              "inform"
+            ],
+            "ans": "ensure",
+            "exp": "뒤에 사물 목적어(durability)가 오므로 '~을 보장하다' ensure가 정답입니다(assure는 사람 목적어)."
+          },
+          {
+            "num": 141,
+            "opts": [
+              "The technology also cuts charging time nearly in half.",
+              "The CEO will retire after thirty years in hospitality.",
+              "Local bus fares increased by ten percent last month.",
+              "Tickets for the charity concert are sold out."
+            ],
+            "ans": "The technology also cuts charging time nearly in half.",
+            "exp": "[문장 삽입] 주행거리 연장·내구성에 이어 신기술의 추가 장점(충전 시간 단축)을 덧붙이는 문장이 자연스럽습니다."
+          },
+          {
+            "num": 142,
+            "opts": [
+              "with",
+              "by",
+              "from",
+              "until"
+            ],
+            "ans": "with",
+            "exp": "'with + 명사 + -ing(~가 …하면서)' 부대상황 구문으로 with가 정답입니다."
+          }
+        ]
+      },
+      {
+        "id": "p6-4",
+        "tag": "채용 공고 · 인사",
+        "title": "마케팅 애널리스트 채용 안내",
+        "body": "Apex Retail is seeking a detail-oriented Marketing Analyst to join our Seoul headquarters. The ideal candidate will have at least three years of experience [143] consumer sales data. Strong proficiency in SQL and spreadsheet modeling is [144] required. [145]. Interested applicants should send a résumé and cover letter [146] November 20.",
+        "ko": "에이펙스 리테일은 서울 본사에 합류할 꼼꼼한 마케팅 애널리스트를 찾고 있습니다. 이상적인 지원자는 소비자 판매 데이터를 분석한 경력이 최소 3년 이상 있어야 합니다. SQL과 스프레드시트 모델링의 높은 숙련도가 엄격히 요구됩니다. 하이브리드 근무와 연간 교육비 지원이 복리후생 패키지에 포함됩니다. 관심 있는 지원자는 11월 20일까지 이력서와 자기소개서를 보내주세요.",
+        "questions": [
+          {
+            "num": 143,
+            "opts": [
+              "analyzing",
+              "analyze",
+              "analyzed",
+              "analysis"
+            ],
+            "ans": "analyzing",
+            "exp": "experience (in) -ing(~하는 경험) 구조이며 뒤에 목적어(consumer sales data)가 있으므로 analyzing이 맞습니다."
+          },
+          {
+            "num": 144,
+            "opts": [
+              "strictly",
+              "strict",
+              "strictness",
+              "stricter"
+            ],
+            "ans": "strictly",
+            "exp": "be동사(is)와 과거분사(required) 사이에서 동사를 수식하는 부사 strictly 자리입니다."
+          },
+          {
+            "num": 145,
+            "opts": [
+              "Hybrid work and an annual training stipend are included in the benefits package.",
+              "Our winter jacket collection is now discounted by 40 percent.",
+              "The parking garage will be repaved this Saturday.",
+              "All invoices must include the vendor tax number."
+            ],
+            "ans": "Hybrid work and an annual training stipend are included in the benefits package.",
+            "exp": "[문장 삽입] 지원 자격 설명 뒤, 지원 방법 안내 전에 복리후생 조건을 소개하는 문장이 가장 자연스럽습니다."
+          },
+          {
+            "num": 146,
+            "opts": [
+              "by",
+              "until",
+              "during",
+              "among"
+            ],
+            "ans": "by",
+            "exp": "서류 제출(send)은 완료 동작이므로 마감 기한 전치사 by가 정답입니다."
+          }
+        ]
+      },
+      {
+        "id": "p6-5",
+        "tag": "사내 공지 · 시설",
+        "title": "본관 엘리베이터 정기 점검 안내",
+        "body": "Notice to Building Tenants:\n\nTechnicians will perform routine [147] on the main passenger elevators this Thursday from 9:00 A.M. to 11:30 A.M. During this period, only the service elevator at the west corridor will remain [148]. [149]. Please allow extra travel time if you have scheduled meetings on upper floors. We thank you in advance for your [150].",
+        "ko": "건물 입주자 안내:\n기술진이 이번 목요일 오전 9시부터 11시 30분까지 중앙 승객용 엘리베이터 정기 점검을 실시합니다. 이 시간 동안 서쪽 복도의 화물용 엘리베이터만 가동 상태를 유지합니다. 3층 이하로 이동하시는 분들은 계단을 이용해 주시기 바랍니다. 위층에 회의가 예정되어 있다면 여유 이동 시간을 확보해 주세요. 사전 협조에 감사드립니다.",
+        "questions": [
+          {
+            "num": 147,
+            "opts": [
+              "maintenance",
+              "maintain",
+              "maintained",
+              "maintaining"
+            ],
+            "ans": "maintenance",
+            "exp": "형용사 routine 뒤, 타동사 perform의 목적어 자리이므로 명사 maintenance가 맞습니다."
+          },
+          {
+            "num": 148,
+            "opts": [
+              "operational",
+              "operate",
+              "operationally",
+              "operator"
+            ],
+            "ans": "operational",
+            "exp": "remain + 형용사(~한 상태를 유지하다) 2형식 보어 자리이므로 operational이 정답입니다."
+          },
+          {
+            "num": 149,
+            "opts": [
+              "Those traveling to the third floor or below are encouraged to use the stairs.",
+              "The lobby café has added three new seasonal teas.",
+              "Annual performance reviews will begin next month.",
+              "New employee ID cards can be picked up at HR."
+            ],
+            "ans": "Those traveling to the third floor or below are encouraged to use the stairs.",
+            "exp": "[문장 삽입] 엘리베이터 1대만 운행하므로 저층 이용객에게 계단 이용을 권유하는 문장이 자연스럽습니다."
+          },
+          {
+            "num": 150,
+            "opts": [
+              "cooperation",
+              "cooperate",
+              "cooperative",
+              "cooperatively"
+            ],
+            "ans": "cooperation",
+            "exp": "소유격 your 뒤 명사 자리이므로 cooperation이 정답입니다."
+          }
+        ]
+      },
+      {
+        "id": "p6-6",
+        "tag": "초대장 · 행사",
+        "title": "연례 파트너십 포럼 초청",
+        "body": "You are cordially invited to attend the 12th Annual Global Logistics Forum on May 18 at the Grand Riverside Hotel. Industry leaders will discuss emerging trends in automated warehousing [151] cross-border shipping. [152], attendees will have the opportunity to network during a complimentary luncheon. [153]. Please confirm your attendance online no [154] than May 5.",
+        "ko": "5월 18일 그랜드 리버사이드 호텔에서 열리는 제12회 연례 글로벌 물류 포럼에 정중히 초대합니다. 업계 리더들이 자동화 창고와 국경 간 배송의 최신 동향을 논의할 예정입니다. 또한 참석자들은 무료 오찬 자리에서 네트워킹 기회를 갖게 됩니다. 좌석이 선착순으로 배정되므로 조기 등록을 권장합니다. 5월 5일까지 온라인으로 참석 여부를 확정해 주세요.",
+        "questions": [
+          {
+            "num": 151,
+            "opts": [
+              "and",
+              "but",
+              "nor",
+              "yet"
+            ],
+            "ans": "and",
+            "exp": "두 주제(automated warehousing과 cross-border shipping)를 대등하게 연결하는 and가 맞습니다."
+          },
+          {
+            "num": 152,
+            "opts": [
+              "In addition",
+              "Even though",
+              "Because of",
+              "Prior to"
+            ],
+            "ans": "In addition",
+            "exp": "문장 맨 앞 콤마(,) 앞에서 추가 정보를 연결하는 접속부사 In addition이 정답입니다."
+          },
+          {
+            "num": 153,
+            "opts": [
+              "Early registration is encouraged because seating is assigned on a first-come basis.",
+              "The hotel swimming pool is closed for winter renovations.",
+              "Shipping rates for oversized parcels have risen slightly.",
+              "Please bring your receipt to claim a tax refund."
+            ],
+            "ans": "Early registration is encouraged because seating is assigned on a first-come basis.",
+            "exp": "[문장 삽입] 행사 내용 소개 뒤, 5월 5일 참석 확정 요청 앞에 조기 등록을 권하는 문장이 딱 맞습니다."
+          },
+          {
+            "num": 154,
+            "opts": [
+              "later",
+              "late",
+              "latest",
+              "lately"
+            ],
+            "ans": "later",
+            "exp": "no later than + 날짜(늦어도 ~까지)는 토익 필수 관용 표현입니다."
+          }
+        ]
+      }
+    ];
+
 
     // ----- 상태 -----------------------------------------------------------------
     function grammarEnsureState() {
@@ -17732,6 +18138,14 @@
       }
       saveState();
       render();
+      if (ss.kind !== 'mock' && typeof speakText === 'function') {
+        try {
+          if (typeof localStorage === 'undefined' || localStorage.getItem('vb_g_autospeak') !== '0') {
+            const fullSent = String(item.drill.q || '').replace(/_{2,}/g, item.drill.ans);
+            if (fullSent) speakText(fullSent, 'en-US', 0.95, 'g-sent');
+          }
+        } catch (e) {}
+      }
     }
 
     function grammarMove(step) {
@@ -17851,7 +18265,13 @@
           </div>
           ${reveal ? `
             <div class="vb-g-fb ${ok ? 'ok' : 'bad'}" role="status" aria-live="polite">
-              <strong>${ok ? '정답입니다' : `오답 · 정답은 ${esc(d.ans)}`}</strong>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <strong>${ok ? '정답입니다' : `오답 · 정답은 ${esc(d.ans)}`}</strong>
+                <div style="display:inline-flex;align-items:center;gap:6px;">
+                  <button type="button" class="vb-g-walk-speak" style="width:auto;padding:0 9px;gap:4px;font-size:11.5px;font-weight:700;" data-speak-word="${esc(String(d.q || '').replace(/_{2,}/g, d.ans))}" data-speak-lang="en-US" data-speak-rate="0.95" data-speak-marker="g-sent"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>문장 듣기</span></button>
+                  <button type="button" class="vb-g-walk-speak" style="width:auto;padding:0 9px;font-size:11.5px;font-weight:700;" data-g-autospeak-toggle>${(typeof localStorage !== 'undefined' && localStorage.getItem('vb_g_autospeak') === '0') ? '자동낭독 OFF' : '자동낭독 ON'}</button>
+                </div>
+              </div>
               ${ok ? '' : `<div class="vb-g-coach-cmp"><span class="mine">내 선택: ${esc(chosen)}</span><span class="ans">정답: ${esc(d.ans)}</span></div>`}
               <p>${esc(d.exp)}</p>
               ${ok ? '' : `<div class="vb-g-coach-tip"><b>${esc(item.unit.code)} 핵심 원리</b>${esc(String(item.unit.formula || '').split(/\s+\/\s+/)[0])}</div><p class="vb-g-note">이 문제는 문법 복습 목록에 자동 저장했어요.</p>`}
@@ -18050,6 +18470,64 @@
     }
 
     // ----- 단원 화면 ---------------------------------------------------------------
+
+    function renderPart6View() {
+      if (!state.part6Idx || state.part6Idx < 0 || state.part6Idx >= PART6_PASSAGES.length) state.part6Idx = 0;
+      if (!state.part6Answers || typeof state.part6Answers !== 'object') state.part6Answers = {};
+      const p = PART6_PASSAGES[state.part6Idx];
+      const bodyHtml = esc(p.body).replace(/\[(\d+)\]/g, (m, num) => {
+        const key = p.id + ':' + num;
+        const ans = state.part6Answers[key];
+        const q = p.questions.find((x) => String(x.num) === num);
+        if (ans && q) {
+          const ok = ans === q.ans;
+          return `<mark class="vb-g-hl" style="${ok ? '' : 'background:rgba(185,28,28,.12);color:#B91C1C;'}">[${num}] ${esc(ans)}</mark>`;
+        }
+        return `<mark class="vb-g-hl">[${num}] ____</mark>`;
+      }).replace(/\n/g, '<br>');
+
+      return `
+        <div class="vb-g-card vb-keep-all">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+            ${PART6_PASSAGES.map((item, idx) => `<button type="button" data-p6-idx="${idx}" class="vb-g-ltab ${idx === state.part6Idx ? 'is-on' : ''}" style="flex:none;padding:7px 11px;border-radius:10px;border:1px solid rgba(23,25,30,.08);">${idx + 1}. ${esc(item.tag.split('·')[0].trim())}</button>`).join('')}
+          </div>
+          <div class="vb-g-eyebrow">${esc(p.tag)} · Part 6 실전 지문 (${state.part6Idx + 1}/${PART6_PASSAGES.length})</div>
+          <h3 class="vb-g-title" style="margin-bottom:14px;">${esc(p.title)}</h3>
+          <div class="vb-p6-passage">${bodyHtml}</div>
+          <div style="display:flex;gap:8px;margin:10px 0 18px;">
+            <button type="button" class="vb-g-btn" data-p6-toggle-ko>${state.part6ShowKo ? '전체 해석 숨기기' : '전체 해석 보기'}</button>
+            <button type="button" class="vb-g-btn" data-speak-word="${esc(p.body.replace(/\[\d+\]/g, 'blank'))}" data-speak-lang="en-US" data-speak-rate="0.92" data-speak-marker="p6-read">지문 듣기</button>
+          </div>
+          ${state.part6ShowKo ? `<div class="vb-g-coach-tip" style="margin-bottom:18px;"><b>전문 해석</b><br>${esc(p.ko).replace(/\n/g, '<br>')}</div>` : ''}
+          <div class="vb-p6-qs">
+            ${p.questions.map((q) => {
+              const key = p.id + ':' + q.num;
+              const picked = state.part6Answers[key];
+              const ok = picked === q.ans;
+              return `
+                <div class="vb-p6-q">
+                  <div class="vb-p6-qnum">문제 ${q.num}</div>
+                  <div class="vb-g-opts" style="margin-top:8px;">
+                    ${q.opts.map((opt, oi) => {
+                      let cls = '';
+                      if (picked) cls = opt === q.ans ? 'is-ans' : (opt === picked ? 'is-wrong' : 'is-dim');
+                      return `<button type="button" class="vb-g-opt ${cls}" data-p6-ans="${key}" data-p6-opt="${esc(opt)}" ${picked ? 'disabled' : ''}><kbd>${oi + 1}</kbd><span>${esc(opt)}</span></button>`;
+                    }).join('')}
+                  </div>
+                  ${picked ? `
+                    <div class="vb-g-fb ${ok ? 'ok' : 'bad'}" role="status" aria-live="polite" style="margin-top:10px;">
+                      <strong>${ok ? '정답입니다' : `오답 · 정답은 ${esc(q.ans)}`}</strong>
+                      <p>${esc(q.exp)}</p>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function vbSplitLectureLines(text) {
       const raw = String(text || '').trim();
       if (!raw) return { lead: '', lines: [] };
@@ -18275,7 +18753,7 @@
               <button type="button" role="tab" data-grammar-view="practice" class="${view === 'practice' ? 'on' : ''}">연습 <span>${m.mastered}/${m.total}</span></button>
             </div>
           </div>
-          ${view === 'concept' ? renderGrammarConcept(unit) : renderGrammarPracticeStart(unit)}
+          ${view === 'part6' ? renderPart6View() : (view === 'concept' ? renderGrammarConcept(unit) : renderGrammarPracticeStart(unit))}
         `;
       }
 
@@ -19979,6 +20457,38 @@
       }
 
       window.__vbA2HS = { showInstallPrompt, dismissForever, dismissLater };
+    })();
+
+    
+    // VocaBridge v9.4: 모바일 한 손 스와이프 복습 (좌=다시, 우=알아요, 상=뜻 확인)
+    (function initStudySwipeGestures() {
+      if (typeof document === 'undefined') return;
+      let sx = 0, sy = 0, tracking = false;
+      document.addEventListener('touchstart', (e) => {
+        const card = e.target && e.target.closest ? e.target.closest('.vb-study-card') : null;
+        if (!card || (e.target.closest && e.target.closest('button,input,textarea,a,select'))) { tracking = false; return; }
+        const t = e.touches && e.touches[0];
+        if (!t) return;
+        sx = t.clientX; sy = t.clientY; tracking = true;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - sx;
+        const dy = t.clientY - sy;
+        if (Math.abs(dx) < 55 && Math.abs(dy) < 45) return;
+        if (Math.abs(dx) > Math.abs(dy) && state.studyRevealed) {
+          if (dx > 65 && typeof recordStudyRating === 'function') {
+            recordStudyRating(3); // 우 스와이프 = 알아요(Good)
+          } else if (dx < -65 && typeof recordStudyRating === 'function') {
+            recordStudyRating(1); // 좌 스와이프 = 모름(Again)
+          }
+        } else if (dy < -50 && !state.studyRevealed && typeof revealStudyMeaning === 'function') {
+          revealStudyMeaning(); // 상 스와이프 = 뜻 확인
+        }
+      }, { passive: true });
     })();
 
     // Quick-Start & Keyboard Shortcut Guide Modal Controller
