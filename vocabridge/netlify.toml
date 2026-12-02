@@ -1,0 +1,14 @@
+[[redirects]]
+  from = "/"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/tutor"
+  to = "/tutor/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/student"
+  to = "/student/index.html"
+  status = 200

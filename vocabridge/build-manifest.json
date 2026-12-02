@@ -1,0 +1,54 @@
+{
+  "builtAt": "2026-12-01T23:07:53.421Z",
+  "version": "8.1.0",
+  "files": [
+    {
+      "file": "tutor/index.html",
+      "bytes": 1685908,
+      "sha256": "fecc4ecdfe97f8bf",
+      "tailwind": {
+        "mode": "compiled",
+        "cssBytes": 32841
+      }
+    },
+    {
+      "file": "tutor/manifest.webmanifest",
+      "bytes": 374,
+      "sha256": "393b1f8f01d77bc9"
+    },
+    {
+      "file": "tutor/sw.js",
+      "bytes": 1454,
+      "sha256": "a1e2c305ee02eac1"
+    },
+    {
+      "file": "student/index.html",
+      "bytes": 1661338,
+      "sha256": "55e9ddbdd71832a9",
+      "tailwind": {
+        "mode": "compiled",
+        "cssBytes": 31643
+      }
+    },
+    {
+      "file": "student/manifest.webmanifest",
+      "bytes": 378,
+      "sha256": "9ccdb2e3f089c4e6"
+    },
+    {
+      "file": "student/sw.js",
+      "bytes": 1456,
+      "sha256": "8cecc970edc2b392"
+    },
+    {
+      "file": "vercel.json",
+      "bytes": 214,
+      "sha256": "8c4a0c1d25aa05e0"
+    },
+    {
+      "file": "netlify.toml",
+      "bytes": 223,
+      "sha256": "99279b46823a1578"
+    }
+  ]
+}
