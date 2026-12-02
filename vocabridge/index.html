@@ -2,197 +2,126 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#3258C4" />
-  <title>VocaBridge — 토익 어휘·문법 학습 & 과외 시험 플랫폼</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VocaBridge — 토익 어휘 · Part 5 문법 학습</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous" />
+  <link rel="preload" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
   <style>
-    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
     :root {
-      --bg: #f4f6fa;
-      --surface: #ffffff;
-      --text: #141821;
-      --muted: #5a6270;
-      --border: rgba(20, 24, 33, 0.09);
-      --tutor: #3258C4;
-      --tutor-soft: #eef2fc;
-      --student: #059669;
-      --student-soft: #ecfdf5;
+      --bg: #F5F6F8; --surface: #FFFFFF; --muted: #F0F2F5;
+      --fg: #17191E; --fg-2: #4B525E; --fg-3: #828996;
+      --border: rgba(23,25,30,.08); --accent: #059669; --accent-fg: #047857; --accent-soft: rgba(5,150,105,.10);
+      --shadow: 0 1px 2px rgba(23,25,30,.04), 0 12px 28px -14px rgba(23,25,30,.10);
     }
     html.dark {
-      --bg: #0b101b;
-      --surface: #131a29;
-      --text: #f3f5f9;
-      --muted: #98a2b3;
-      --border: rgba(255, 255, 255, 0.1);
-      --tutor-soft: rgba(50, 88, 196, 0.22);
-      --student-soft: rgba(5, 150, 105, 0.22);
+      --bg: #0D0F12; --surface: #16191F; --muted: #1E222A;
+      --fg: #F3F4F6; --fg-2: #B4BAC4; --fg-3: #7C8494;
+      --border: rgba(255,255,255,.08); --accent: #10B981; --accent-fg: #34D399; --accent-soft: rgba(16,185,129,.16);
+      --shadow: 0 1px 2px rgba(0,0,0,.35), 0 16px 36px -14px rgba(0,0,0,.55);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
+      margin: 0; min-height: 100vh;
+      font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--fg); word-break: keep-all;
       -webkit-font-smoothing: antialiased;
-      letter-spacing: -0.015em;
     }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-      padding-top: env(safe-area-inset-top, 0px);
-    }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; width: 100%; }
-    .nav { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
-    .logo {
-      width: 34px; height: 34px; border-radius: 11px; background: var(--tutor); color: #fff;
-      display: grid; place-items: center; font-weight: 900; font-size: 16px;
-      box-shadow: 0 6px 16px -6px rgba(50, 88, 196, 0.55);
-    }
-    .brand strong { font-size: 17px; font-weight: 800; letter-spacing: -0.025em; }
-    .brand span { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--tutor-soft); color: var(--tutor); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 72px; }
+    .nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 52px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); }
+    .mark { width: 34px; height: 34px; border-radius: 10px; background: #17191E; color: #fff; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; letter-spacing: -.03em; }
+    html.dark .mark { background: #10B981; color: #0D0F12; }
+    .brand strong { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
     .theme-btn {
-      height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--fg-2);
+      font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 13px; border-radius: 10px; cursor: pointer;
     }
-    main { flex: 1; padding: 48px 0 64px; }
-    .hero { text-align: center; max-width: 660px; margin: 0 auto 40px; }
-    .eyebrow {
-      display: inline-block; font-size: 12px; font-weight: 800; color: var(--tutor);
-      background: var(--tutor-soft); padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
-    }
-    .hero h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.18; font-weight: 900; letter-spacing: -0.03em; margin-bottom: 14px; }
-    .hero p { font-size: 15px; line-height: 1.65; color: var(--muted); }
-    .portal-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 40px;
-    }
-    @media (max-width: 720px) { .portal-grid { grid-template-columns: 1fr; } }
+    .hero { max-width: 620px; margin-bottom: 36px; }
+    .eyebrow { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .05em; color: var(--accent-fg); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
+    h1 { margin: 0 0 14px; font-size: clamp(28px, 5vw, 40px); font-weight: 800; letter-spacing: -.03em; line-height: 1.22; }
+    .hero p { margin: 0; font-size: 15.5px; line-height: 1.7; color: var(--fg-2); }
+    .cards { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 36px; }
+    @media (min-width: 680px) { .cards { grid-template-columns: 1fr 1fr; } }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
-      padding: 28px; display: flex; flex-direction: column; gap: 16px;
-      box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.16);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-      text-decoration: none; color: inherit;
+      text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 26px 24px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+      transition: transform .16s ease, border-color .16s ease;
     }
-    .card:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -18px rgba(15, 23, 42, 0.24); }
-    .card.tutor:hover { border-color: rgba(50, 88, 196, 0.45); }
-    .card.student:hover { border-color: rgba(5, 150, 105, 0.45); }
-    .pill {
-      display: inline-flex; align-items: center; gap: 6px; width: fit-content;
-      font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
-    }
-    .tutor .pill { background: var(--tutor-soft); color: var(--tutor); }
-    .student .pill { background: var(--student-soft); color: var(--student); }
-    .card h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-    .card p { font-size: 14px; line-height: 1.6; color: var(--muted); }
-    .feats { list-style: none; display: grid; gap: 8px; font-size: 13px; color: var(--text); margin-top: 2px; }
-    .feats li { display: flex; align-items: center; gap: 8px; }
-    .dot { width: 6px; height: 6px; border-radius: 999px; flex: none; }
-    .tutor .dot { background: var(--tutor); }
-    .student .dot { background: var(--student); }
-    .cta {
-      margin-top: auto; padding: 13px 18px; border-radius: 14px; font-size: 14px; font-weight: 800;
-      text-align: center; color: #fff;
-    }
-    .tutor .cta { background: var(--tutor); }
-    .student .cta { background: var(--student); }
-    .metrics {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
-    }
-    @media (max-width: 720px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .metric {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
-    }
-    .metric strong { display: block; font-size: 20px; font-weight: 900; margin-bottom: 4px; }
-    .metric span { font-size: 12px; color: var(--muted); line-height: 1.45; }
-    footer {
-      border-top: 1px solid var(--border); padding: 20px 0 calc(20px + env(safe-area-inset-bottom, 0px));
-      font-size: 12px; color: var(--muted); text-align: center;
-    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card .role { font-size: 11.5px; font-weight: 800; color: var(--fg-3); letter-spacing: .04em; text-transform: uppercase; }
+    .card h2 { margin: 6px 0 8px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+    .card p { margin: 0; font-size: 14px; line-height: 1.65; color: var(--fg-2); }
+    .card ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13.5px; color: var(--fg-2); }
+    .card li { position: relative; padding-left: 13px; }
+    .card li::before { content: ''; position: absolute; left: 0; top: 9px; width: 4px; height: 4px; border-radius: 99px; background: var(--accent); }
+    .cta { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; color: var(--accent-fg); }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; border-top: 1px solid var(--border); padding-top: 28px; }
+    @media (min-width: 680px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+    .stat strong { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+    .stat span { display: block; margin-top: 3px; font-size: 12.5px; color: var(--fg-3); }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap nav">
-      <a class="brand" href="./">
-        <div class="logo">V</div>
-        <strong>VocaBridge</strong>
-        <span>v9.2 Web</span>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand" href="./"><span class="mark">VB</span><strong>VocaBridge</strong></a>
+      <button type="button" class="theme-btn" id="theme-toggle">다크 모드</button>
+    </nav>
+
+    <section class="hero">
+      <span class="eyebrow">TOEIC 어휘 · 문법 집중 학습</span>
+      <h1>토익 어휘와 Part 5 문법,<br>하나의 흐름으로.</h1>
+      <p>6,542개 토익 어휘·관용표현·패러프레이징과 31개 선생님 개념 강의, 망각곡선 복습을 폰과 노트북 어디서나 오프라인으로 이어갑니다.</p>
+    </section>
+
+    <section class="cards">
+      <a class="card" href="./student/">
+        <div>
+          <span class="role">Student</span>
+          <h2>학생 학습 앱</h2>
+          <p>오늘 복습할 단어부터 Part 5 개념 강의, 실전 시험까지 한 화면에서 집중 학습합니다.</p>
+          <ul>
+            <li>6,542개 토익 어휘 · 혼동어휘 1:1 비교 · LC 패턴</li>
+            <li>US · UK · AU 3억양 및 0.65x ~ 1.15x 배속 음성</li>
+            <li>31개 문법 개념 강의 · O/X 해설 · 오답 코칭</li>
+          </ul>
+        </div>
+        <span class="cta">학생 앱 시작하기 →</span>
       </a>
-      <button id="theme-toggle" class="theme-btn" type="button">다크 모드</button>
-    </div>
-  </header>
 
-  <main>
-    <div class="wrap">
-      <section class="hero">
-        <span class="eyebrow">TOEIC 어휘 · 문법 · 1:1 과외 시험 통합 플랫폼</span>
-        <h1>개념부터 실전 채점까지,<br />교사와 학생이 하나의 흐름으로</h1>
-        <p>
-          6,542개 토익 핵심 어휘와 Part 5 심화 문법 교재, 망각곡선 복습, 서버 검증 시험 채점을
-          폰·태블릿·노트북 어디서나 설치형 웹 앱(PWA)으로 바로 사용할 수 있습니다.
-        </p>
-      </section>
-
-      <section class="portal-grid" aria-label="역할별 앱 입장">
-        <a class="card tutor" href="./tutor/index.html">
-          <span class="pill">과외교사 · 강사 전용</span>
-          <h2>교사용 앱 시작하기</h2>
-          <p>단어장·문법 단원을 조합해 시험을 출제하고, 12자리 초대코드와 학생별 취약 리포트를 관리합니다.</p>
-          <ul class="feats">
-            <li><span class="dot"></span>6,542+ 토익 어휘 DB · 지문 추출 · 6가지 출제 모드</li>
-            <li><span class="dot"></span>12자리 학생 초대코드 원클릭 발급·복사 및 권한 격리</li>
-            <li><span class="dot"></span>오답·8초+ 망설임 지연시간·문법 단원별 성취도 리포트</li>
+      <a class="card" href="./tutor/">
+        <div>
+          <span class="role">Tutor</span>
+          <h2>선생님 관리 앱</h2>
+          <p>학생별 취약 단원을 한눈에 파악하고, 맞춤형 어휘·문법 시험을 바로 출제합니다.</p>
+          <ul>
+            <li>12개 토익 카테고리 기반 6모드 시험 출제</li>
+            <li>학생별 오답률 · 취약 문법 단원 자동 리포트</li>
+            <li>초대 코드 발급 · 시험지 인쇄 · Anki 내보내기</li>
           </ul>
-          <div class="cta">교사용 앱 열기 →</div>
-        </a>
+        </div>
+        <span class="cta">선생님 앱 열기 →</span>
+      </a>
+    </section>
 
-        <a class="card student" href="./student/index.html">
-          <span class="pill">학생 · 수험생 전용</span>
-          <h2>학생용 앱 시작하기</h2>
-          <p>오늘의 학습 일정에 맞춰 단어·문법을 집중 학습하고, 선생님이 보낸 시험에 바로 응시합니다.</p>
-          <ul class="feats">
-            <li><span class="dot"></span>1단어 1화면 집중 학습 · 관련/혼동어 미리보기 팝업</li>
-            <li><span class="dot"></span>오프라인 임시저장 · 미응답 확인 가드 · 자동 채점</li>
-            <li><span class="dot"></span>폰 크기(3·4·5탭)·태블릿·노트북 자동 최적화 레이아웃</li>
-          </ul>
-          <div class="cta">학생용 앱 열기 →</div>
-        </a>
-      </section>
-
-      <section class="metrics" aria-label="플랫폼 핵심 사양">
-        <div class="metric"><strong>6,542+</strong><span>토익 어휘 · 관용표현 · 구동사 · ETS 리뷰</span></div>
-        <div class="metric"><strong>Part 5 문법</strong><span>단원별 개념 정리 · O/X 함정 · 실전 드릴</span></div>
-        <div class="metric"><strong>서버 검증</strong><span>스냅샷 고정 채점 · 오프라인 자동 임시저장</span></div>
-        <div class="metric"><strong>전 기기 PWA</strong><span>iOS · 안드로이드 · 태블릿 · 노트북 자동 적응</span></div>
-      </section>
-    </div>
-  </main>
-
-  <footer>
-    <div class="wrap">VocaBridge · 독립 실행형 교사(/tutor) · 학생(/student) PWA 웹 플랫폼</div>
-  </footer>
-
+    <section class="stats" aria-label="주요 학습 규모">
+      <div class="stat"><strong>6,542+</strong><span>토익 어휘 · 숙어 · 패러프레이징</span></div>
+      <div class="stat"><strong>31개 단원</strong><span>개념 강의 · 구문 분석 · O/X 해설</span></div>
+      <div class="stat"><strong>US · UK · AU</strong><span>3억양 · 실전 1.15x 배속 음성</span></div>
+      <div class="stat"><strong>오프라인 PWA</strong><span>홈 화면 설치 · 데이터 자동 보존</span></div>
+    </section>
+  </div>
   <script>
-    (function () {
-      const btn = document.getElementById('theme-toggle');
-      const apply = (dark) => {
-        document.documentElement.classList.toggle('dark', dark);
-        btn.textContent = dark ? '라이트 모드' : '다크 모드';
-      };
-      let isDark = false;
-      try { isDark = localStorage.getItem('vb_portal_dark') === '1'; } catch (e) {}
-      apply(isDark);
-      btn.addEventListener('click', () => {
-        isDark = !isDark;
-        apply(isDark);
-        try { localStorage.setItem('vb_portal_dark', isDark ? '1' : '0'); } catch (e) {}
-      });
-    })();
+    const btn = document.getElementById('theme-toggle');
+    const saved = localStorage.getItem('vb_portal_theme');
+    if (saved === 'dark') { document.documentElement.classList.add('dark'); btn.textContent = '라이트 모드'; }
+    btn.addEventListener('click', () => {
+      const dark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('vb_portal_theme', dark ? 'dark' : 'light');
+      btn.textContent = dark ? '라이트 모드' : '다크 모드';
+    });
   </script>
 </body>
 </html>
