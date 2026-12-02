@@ -19536,6 +19536,126 @@
       });
     }
   
+    
+    // VocaBridge v8.6: 홈 화면 바로가기(PWA 설치) 안내 창 + 다시 보지 않기
+    (function initVocaBridgeA2HS() {
+      if (typeof window === 'undefined' || typeof document === 'undefined') return;
+      const LS_KEY = 'vb_a2hs_dismissed_v1';
+      const SS_KEY = 'vb_a2hs_later_v1';
+      const isStandalone = () =>
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true;
+
+      if (isStandalone()) return;
+      try {
+        if (localStorage.getItem(LS_KEY) === 'forever') return;
+        if (sessionStorage.getItem(SS_KEY) === '1') return;
+      } catch (e) {}
+
+      let deferredPrompt = null;
+      const ua = (navigator.userAgent || '').toLowerCase();
+      const isIos = /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isSafari = /safari/.test(ua) && !/crios|fxios|edgios|chrome|android/.test(ua);
+
+      function removePromptSheet() {
+        const el = document.getElementById('vb-a2hs-sheet');
+        if (el) el.remove();
+      }
+
+      function dismissForever() {
+        try { localStorage.setItem(LS_KEY, 'forever'); } catch (e) {}
+        removePromptSheet();
+      }
+
+      function dismissLater() {
+        try { sessionStorage.setItem(SS_KEY, '1'); } catch (e) {}
+        removePromptSheet();
+      }
+
+      function showInstallPrompt(mode) {
+        if (isStandalone() || document.getElementById('vb-a2hs-sheet')) return;
+        try {
+          if (localStorage.getItem(LS_KEY) === 'forever') return;
+          if (sessionStorage.getItem(SS_KEY) === '1') return;
+        } catch (e) {}
+
+        const wrap = document.createElement('div');
+        wrap.id = 'vb-a2hs-sheet';
+        wrap.setAttribute('role', 'dialog');
+        wrap.setAttribute('aria-modal', 'false');
+        wrap.setAttribute('aria-label', '홈 화면에 바로가기 추가');
+        wrap.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;z-index:9990;background:#0f172a;color:#f8fafc;border:1px solid rgba(148,163,184,0.28);border-radius:18px;padding:16px 16px 14px;box-shadow:0 18px 40px rgba(15,23,42,0.38);font-family:inherit;';
+
+        const guideHtml = mode === 'ios'
+          ? '<div style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.08);font-size:12.5px;line-height:1.5;color:#e2e8f0;">1. Safari 하단 <strong>공유(□↑)</strong> 버튼 탭<br>2. <strong>홈 화면에 추가</strong> 선택 후 완료</div>'
+          : '';
+
+        const primaryBtnHtml = mode === 'native'
+          ? '<button type="button" id="vb-a2hs-install" style="flex:1;min-height:38px;border:none;border-radius:10px;background:#4f46e5;color:#fff;font-size:13px;font-weight:700;cursor:pointer;padding:0 12px;">홈 화면에 추가</button>'
+          : '';
+
+        wrap.innerHTML = `
+          <div style="display:flex;align-items:flex-start;gap:12px;">
+            <img src="./icon-192.png" alt="VocaBridge" style="width:44px;height:44px;border-radius:11px;flex-shrink:0;" onerror="this.style.display='none'">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:14.5px;font-weight:800;letter-spacing:-0.01em;color:#fff;">홈 화면에 바로가기 추가할까요?</div>
+              <div style="margin-top:3px;font-size:12.5px;line-height:1.45;color:#cbd5e1;">앱처럼 전체 화면으로 빠르게 열고 오프라인에서도 6,350단어를 학습할 수 있어요.</div>
+              ${guideHtml}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:13px;">
+            ${primaryBtnHtml}
+            <button type="button" id="vb-a2hs-later" style="min-height:38px;border:1px solid rgba(148,163,184,0.35);border-radius:10px;background:transparent;color:#e2e8f0;font-size:12.5px;font-weight:600;cursor:pointer;padding:0 12px;">나중에</button>
+            <button type="button" id="vb-a2hs-never" style="min-height:38px;border:none;border-radius:10px;background:transparent;color:#94a3b8;font-size:12px;font-weight:600;cursor:pointer;padding:0 8px;text-decoration:underline;">다시 보지 않기</button>
+          </div>
+        `;
+        document.body.appendChild(wrap);
+
+        const btnInstall = document.getElementById('vb-a2hs-install');
+        if (btnInstall) {
+          btnInstall.addEventListener('click', async () => {
+            if (!deferredPrompt) { removePromptSheet(); return; }
+            try {
+              deferredPrompt.prompt();
+              const choice = await deferredPrompt.userChoice;
+              if (choice && choice.outcome === 'accepted') {
+                dismissForever();
+                if (typeof showToast === 'function') showToast('홈 화면에 바로가기가 추가되었습니다.', 'success');
+              } else {
+                dismissLater();
+              }
+            } catch (e) {
+              dismissLater();
+            } finally {
+              deferredPrompt = null;
+            }
+          });
+        }
+        const btnLater = document.getElementById('vb-a2hs-later');
+        if (btnLater) btnLater.addEventListener('click', dismissLater);
+        const btnNever = document.getElementById('vb-a2hs-never');
+        if (btnNever) btnNever.addEventListener('click', dismissForever);
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        setTimeout(() => showInstallPrompt('native'), 1800);
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        dismissForever();
+      });
+
+      // iOS Safari는 beforeinstallprompt를 지원하지 않으므로 안내 팝업으로 대체
+      if (isIos && isSafari) {
+        setTimeout(() => showInstallPrompt('ios'), 2200);
+      }
+
+      window.__vbA2HS = { showInstallPrompt, dismissForever, dismissLater };
+    })();
+
     // Quick-Start & Keyboard Shortcut Guide Modal Controller
     (function initGuideModal() {
       const btnOpen = document.getElementById('btn-open-guide-modal');
