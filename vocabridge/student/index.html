@@ -1041,8 +1041,8 @@
     html[data-vb-env="tablet"] #mobile-bottom-nav{justify-content:center;gap:10px}
     html[data-vb-env="tablet"] #mobile-bottom-nav button{min-height:52px;max-width:118px;font-size:11.5px}
     html[data-vb-env="laptop"] .vb-sidebar{width:224px}
-    /* @vb-shared-css:nav-ui:end */
-  
+
+    /* VocaBridge v8.7–v9.0: Teacher-led Grammar Lecture, Dark Mode & Wrong-Answer Coaching */
     .vb-g-lecture{background:linear-gradient(135deg,#eef2ff 0%,#f8fafc 100%);border:1px solid #c7d2fe;border-radius:16px;padding:16px 18px;margin-bottom:18px}
     .vb-g-lecture-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;color:#4338ca;background:#e0e7ff;padding:3px 9px;border-radius:999px;margin-bottom:8px}
     .vb-g-lecture p{margin:0;font-size:14.5px;line-height:1.72;color:#1e293b;font-weight:500}
@@ -1062,8 +1062,31 @@
     .vb-g-walk-note b{color:#4338ca;margin-right:4px}
     .vb-g-pair-why{margin:6px 0 0;padding:7px 10px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;font-size:12.5px;line-height:1.55;color:#9a3412}
     .vb-g-pair-why b{color:#c2410c;margin-right:4px}
-
-  </style>
+    html.dark .vb-g-lecture{background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 100%);border-color:#4338ca}
+    html.dark .vb-g-lecture-badge{background:#312e81;color:#c7d2fe}
+    html.dark .vb-g-lecture p{color:#e2e8f0}
+    html.dark .vb-g-concept{background:#0f172a;border-color:#334155}
+    html.dark .vb-g-concept h4{color:#f8fafc}
+    html.dark .vb-g-concept p{color:#cbd5e1}
+    html.dark .vb-g-walk-item{background:#0f172a;border-color:#334155;border-left-color:#818cf8}
+    html.dark .vb-g-walk-en{color:#f8fafc}
+    html.dark .vb-g-walk-ko{color:#94a3b8}
+    html.dark .vb-g-walk-note{background:#1e293b;color:#e2e8f0}
+    html.dark .vb-g-walk-note b{color:#a5b4fc}
+    html.dark .vb-g-walk-speak{background:#1e293b;border-color:#475569;color:#f8fafc}
+    html.dark .vb-g-pair-why{background:#431407;border-color:#9a3412;color:#fed7aa}
+    html.dark .vb-g-pair-why b{color:#fdba74}
+    .vb-g-coach-cmp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px;font-size:12.5px;font-weight:700}
+    .vb-g-coach-cmp .mine{background:#fee2e2;color:#b91c1c;padding:2px 8px;border-radius:6px}
+    .vb-g-coach-cmp .ans{background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:6px}
+    .vb-g-coach-tip{margin:8px 0 0;padding:8px 10px;border-radius:9px;background:rgba(79,70,229,0.08);border:1px solid rgba(79,70,229,0.22);font-size:12.5px;line-height:1.5;color:#1e293b}
+    .vb-g-coach-tip b{color:#4338ca;margin-right:4px}
+    html.dark .vb-g-coach-cmp .mine{background:#7f1d1d;color:#fecaca}
+    html.dark .vb-g-coach-cmp .ans{background:#14532d;color:#bbf7d0}
+    html.dark .vb-g-coach-tip{background:rgba(129,140,248,0.14);border-color:rgba(129,140,248,0.3);color:#e2e8f0}
+    html.dark .vb-g-coach-tip b{color:#a5b4fc}
+    /* @vb-shared-css:nav-ui:end */
+</style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-900">
   <div class="vb-shell">
@@ -2233,7 +2256,7 @@
         students: defaultStudents,
         activeStudentName: '김민수 학생',
         reportStudentFilter: '전체',
-        cloudSync: { url: '', anonKey: '', lastSync: '' },
+        cloudSync: { url: 'https://hvhnapepzrtnpxwvbmat.supabase.co', anonKey: '', lastSync: '' },
         words: [...BASE_WORDS],
         customWords: [],
         editedWords: {},
@@ -2526,6 +2549,7 @@
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
+      if (container && !container.getAttribute('aria-live')) { container.setAttribute('role', 'status'); container.setAttribute('aria-live', 'polite'); container.setAttribute('aria-atomic', 'true'); }
       const colors = {
         success: 'bg-indigo-600 text-white',
         error: 'bg-rose-600 text-white',
@@ -17790,10 +17814,11 @@
             }).join('')}
           </div>
           ${reveal ? `
-            <div class="vb-g-fb ${ok ? 'ok' : 'bad'}" role="status">
-              <strong>${ok ? '정답' : `오답 · 정답은 ${esc(d.ans)}`}</strong>
+            <div class="vb-g-fb ${ok ? 'ok' : 'bad'}" role="status" aria-live="polite">
+              <strong>${ok ? '정답입니다' : `오답 · 정답은 ${esc(d.ans)}`}</strong>
+              ${ok ? '' : `<div class="vb-g-coach-cmp"><span class="mine">내 선택: ${esc(chosen)}</span><span class="ans">정답: ${esc(d.ans)}</span></div>`}
               <p>${esc(d.exp)}</p>
-              ${ok ? '' : '<p class="vb-g-note">이 문제는 문법 복습 목록에 넣어 두었어요.</p>'}
+              ${ok ? '' : `<div class="vb-g-coach-tip"><b>${esc(item.unit.code)} 핵심 원리</b>${esc(String(item.unit.formula || '').split(/\s+\/\s+/)[0])}</div><p class="vb-g-note">이 문제는 문법 복습 목록에 자동 저장했어요.</p>`}
             </div>
             <button type="button" class="vb-study-reveal vb-g-next" data-gs-next>${last ? '결과 보기' : '다음 문제'} <kbd>Enter</kbd></button>
           ` : isMock ? `
@@ -17994,28 +18019,62 @@
       const linkedObjs = (unit.linkedWords || []).map((lw) => byWordLower.get(lw)).filter(Boolean);
       return `
         <div class="vb-g-card">
-          <p class="vb-g-summary">${esc(unit.summary)}</p>
-          <div class="vb-g-formula"><span>핵심 공식</span>${String(unit.formula).split(/\s+\/\s+/).map((line) => `<p>${esc(line)}</p>`).join('')}</div>
+          ${unit.teacherIntro ? `
+            <div class="vb-g-lecture">
+              <span class="vb-g-lecture-badge">선생님 개념 강의</span>
+              <p>${esc(unit.teacherIntro)}</p>
+            </div>
+          ` : `<p class="vb-g-summary">${esc(unit.summary)}</p>`}
 
-          <h3 class="vb-g-h">이렇게 판별하세요</h3>
-          <ol class="vb-g-steps">
-            ${(unit.decisionSteps || []).map((st, i) => `<li><b>${i + 1}</b><span>${esc(st)}</span></li>`).join('')}
-          </ol>
+          ${(unit.deepTheory || []).length ? `
+            <h3 class="vb-g-h">핵심 원리 차근차근 이해하기</h3>
+            <div class="vb-g-concepts">
+              ${unit.deepTheory.map((th, i) => `
+                <article class="vb-g-concept">
+                  <h4><b>${i + 1}</b><span>${esc(th.head)}</span></h4>
+                  <p>${esc(th.body)}</p>
+                </article>
+              `).join('')}
+            </div>
+          ` : ''}
 
-          ${(unit.traps || []).length ? `
-            <h3 class="vb-g-h">맞는 문장과 틀린 문장</h3>
-            <div class="vb-g-pairs">
-              ${unit.traps.map((tr) => `
-                <div class="vb-g-pair">
-                  <p class="ok"><i>O</i><span>${esc(tr.ok)}</span></p>
-                  <p class="bad"><i>X</i><span>${esc(tr.bad)}</span></p>
+          ${(unit.walkthrough || []).length ? `
+            <h3 class="vb-g-h">실제 문장 뜯어보기</h3>
+            <div class="vb-g-walk">
+              ${unit.walkthrough.map((wk, wi) => `
+                <div class="vb-g-walk-item">
+                  <div class="vb-g-walk-top">
+                    <p class="vb-g-walk-en">${esc(wk.en)}</p>
+                    <button type="button" class="vb-g-walk-speak" data-speak-word="${esc(String(wk.en || '').replace(/[\[\]()]/g, ''))}" data-speak-lang="en-US" data-speak-rate="0.92" data-speak-marker="gw-${unit.id}-${wi}" title="예문 듣기">🔊</button>
+                  </div>
+                  <p class="vb-g-walk-ko">${esc(wk.ko)}</p>
+                  <p class="vb-g-walk-note"><b>포인트</b> ${esc(wk.note)}</p>
                 </div>
               `).join('')}
             </div>
           ` : ''}
 
+          ${(unit.traps || []).length ? `
+            <h3 class="vb-g-h">자주 하는 실수 O/X · 왜 틀렸을까?</h3>
+            <div class="vb-g-pairs">
+              ${unit.traps.map((tr) => `
+                <div class="vb-g-pair">
+                  <p class="ok"><i>O</i><span>${esc(tr.ok)}</span></p>
+                  <p class="bad"><i>X</i><span>${esc(tr.bad)}</span></p>
+                  ${tr.why ? `<p class="vb-g-pair-why"><b>왜 틀렸을까?</b> ${esc(tr.why)}</p>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <h3 class="vb-g-h">시험장 3초 공식 · 정리표</h3>
+          <div class="vb-g-formula"><span>핵심 공식</span>${String(unit.formula).split(/\s+\/\s+/).map((line) => `<p>${esc(line)}</p>`).join('')}</div>
+
+          <ol class="vb-g-steps">
+            ${(unit.decisionSteps || []).map((st, i) => `<li><b>${i + 1}</b><span>${esc(st)}</span></li>`).join('')}
+          </ol>
+
           ${(unit.refTable || []).length ? `
-            <h3 class="vb-g-h">정리표</h3>
             <div class="vb-g-tablewrap">
               <table class="vb-g-table">
                 <thead><tr><th>표현</th><th>의미 · 구조</th><th>시험 포인트</th></tr></thead>
@@ -18024,13 +18083,6 @@
                 </tbody>
               </table>
             </div>
-          ` : ''}
-
-          ${(unit.deepTheory || []).length ? `
-            <details class="vb-g-more">
-              <summary>왜 그런지 자세히 보기</summary>
-              ${unit.deepTheory.map((th) => `<article><h4>${esc(th.head)}</h4><p>${esc(th.body)}</p></article>`).join('')}
-            </details>
           ` : ''}
 
           ${linkedObjs.length ? `
@@ -19663,6 +19715,84 @@
     }
   
     
+    
+    // VocaBridge v9.0: 첫 방문 30초 목표 점수 온보딩 (학생 앱 전용, 1회성, 건너뛰기 가능)
+    (function initVocaBridgeOnboarding() {
+      if (typeof window === 'undefined' || typeof document === 'undefined') return;
+      const OB_KEY = 'vb_onboard_v1';
+      try { if (localStorage.getItem(OB_KEY) === 'done') return; } catch (e) { return; }
+
+      function closeOb() {
+        try { localStorage.setItem(OB_KEY, 'done'); } catch (e) {}
+        const el = document.getElementById('vb-onboard-sheet');
+        if (el) el.remove();
+      }
+
+      function applyGoal(targetScore, category, dailyGoal, label) {
+        try {
+          if (typeof state === 'object' && state) {
+            state.filterCategory = category;
+            state.dailyGoal = dailyGoal;
+            if (typeof saveState === 'function') saveState();
+            if (typeof render === 'function') render();
+          }
+          if (typeof showToast === 'function') {
+            showToast(`${label} 트랙 설정 완료 · 하루 ${dailyGoal}단어 목표로 시작합니다.`, 'success');
+          }
+        } catch (e) {}
+        closeOb();
+      }
+
+      function mountOnboarding() {
+        if (document.getElementById('vb-onboard-sheet')) return;
+        const overlay = document.createElement('div');
+        overlay.id = 'vb-onboard-sheet';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', '목표 토익 점수 선택');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:9995;background:rgba(15,23,42,0.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
+        const isDark = document.documentElement.classList.contains('dark');
+        const bg = isDark ? '#0f172a' : '#ffffff';
+        const fg = isDark ? '#f8fafc' : '#0f172a';
+        const sub = isDark ? '#94a3b8' : '#475569';
+        const cardBg = isDark ? '#1e293b' : '#f8fafc';
+        const cardBd = isDark ? '#334155' : '#e2e8f0';
+
+        overlay.innerHTML = `
+          <div style="width:100%;max-width:420px;background:${bg};color:${fg};border:1px solid ${cardBd};border-radius:20px;padding:22px 20px 18px;box-shadow:0 24px 48px rgba(15,23,42,0.35);">
+            <div style="font-size:11px;font-weight:800;color:#4f46e5;letter-spacing:.03em;margin-bottom:6px;">VOCABRIDGE · 10초 시작 설정</div>
+            <h2 style="margin:0;font-size:19px;font-weight:800;letter-spacing:-0.02em;">목표 토익 점수를 골라주세요</h2>
+            <p style="margin:6px 0 14px;font-size:13px;line-height:1.5;color:${sub};">목표에 맞춰 추천 어휘 카테고리와 하루 학습량을 바로 세팅해 드립니다.</p>
+            <div style="display:grid;gap:9px;">
+              <button type="button" id="vb-ob-700" style="text-align:left;padding:12px 14px;border-radius:13px;border:1px solid ${cardBd};background:${cardBg};color:${fg};cursor:pointer;">
+                <div style="font-size:14px;font-weight:800;">700+ 기초 완성 <span style="font-size:11.5px;font-weight:600;color:#4f46e5;margin-left:4px;">하루 20단어</span></div>
+                <div style="font-size:12px;color:${sub};margin-top:2px;">Part 5·6 핵심 어휘 + 동사·품사·수일치 기초부터</div>
+              </button>
+              <button type="button" id="vb-ob-800" style="text-align:left;padding:12px 14px;border-radius:13px;border:1px solid ${cardBd};background:${cardBg};color:${fg};cursor:pointer;">
+                <div style="font-size:14px;font-weight:800;">800+ 실전 도약 <span style="font-size:11.5px;font-weight:600;color:#4f46e5;margin-left:4px;">하루 30단어</span></div>
+                <div style="font-size:12px;color:${sub};margin-top:2px;">토익 관용표현·전치사 숙어 + 구동사·연어 집중</div>
+              </button>
+              <button type="button" id="vb-ob-900" style="text-align:left;padding:12px 14px;border-radius:13px;border:1px solid ${cardBd};background:${cardBg};color:${fg};cursor:pointer;">
+                <div style="font-size:14px;font-weight:800;">900+ 고득점 정복 <span style="font-size:11.5px;font-weight:600;color:#4f46e5;margin-left:4px;">하루 40단어</span></div>
+                <div style="font-size:12px;color:${sub};margin-top:2px;">ETS 기출 LC/RC 리뷰 + 고급 독해·함정 어휘</div>
+              </button>
+            </div>
+            <div style="margin-top:12px;text-align:right;">
+              <button type="button" id="vb-ob-skip" style="border:none;background:transparent;color:${sub};font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 8px;">나중에 설정 (건너뛰기)</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+        document.getElementById('vb-ob-700').addEventListener('click', () => applyGoal(700, 'TOEIC Part 5·6 (문법·어휘)', 20, '700+ 기초 완성'));
+        document.getElementById('vb-ob-800').addEventListener('click', () => applyGoal(800, 'TOEIC 관용표현·전치사 숙어', 30, '800+ 실전 도약'));
+        document.getElementById('vb-ob-900').addEventListener('click', () => applyGoal(900, 'ETS 기출 LC/RC 리뷰', 40, '900+ 고득점 정복'));
+        document.getElementById('vb-ob-skip').addEventListener('click', closeOb);
+      }
+
+      setTimeout(mountOnboarding, 450);
+      window.__vbOnboarding = { mountOnboarding, applyGoal, closeOb };
+    })();
+
     // VocaBridge v8.6: 홈 화면 바로가기(PWA 설치) 안내 창 + 다시 보지 않기
     (function initVocaBridgeA2HS() {
       if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -19699,7 +19829,7 @@
       }
 
       function showInstallPrompt(mode) {
-        if (isStandalone() || document.getElementById('vb-a2hs-sheet')) return;
+        if (isStandalone() || document.getElementById('vb-a2hs-sheet') || document.getElementById('vb-onboard-sheet')) return;
         try {
           if (localStorage.getItem(LS_KEY) === 'forever') return;
           if (sessionStorage.getItem(SS_KEY) === '1') return;
