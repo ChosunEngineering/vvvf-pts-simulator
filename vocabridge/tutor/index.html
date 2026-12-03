@@ -3014,67 +3014,98 @@
       vbUpdateSpeedButtons();
     }
 
+    function vbSplitSpeechChunks(cleanText, maxLen = 460) {
+      const s = String(cleanText || '').trim();
+      if (s.length <= maxLen) return [s];
+      const sents = s.split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+      const chunks = [];
+      let cur = '';
+      for (const st of sents) {
+        if (!cur) { cur = st; continue; }
+        if ((cur.length + 1 + st.length) <= maxLen) {
+          cur += ' ' + st;
+        } else {
+          chunks.push(cur);
+          cur = st;
+        }
+      }
+      if (cur) chunks.push(cur);
+      return chunks.flatMap((c) => c.length <= maxLen ? [c] : [c.slice(0, maxLen)]);
+    }
+
+    async function vbFetchKokoroBlobUrl(chunk, voice, serverSpeed, myToken) {
+      const cacheKey = `${voice}|${serverSpeed.toFixed(2)}|${chunk}`;
+      const hit = vbKokoroAudioCache.get(cacheKey);
+      if (hit) return hit;
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      vbKokoroAbortCtrl = ctrl;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
+      const q = new URLSearchParams({ text: chunk, voice, speed: serverSpeed.toFixed(2) });
+      const res = await fetch(`${VB_KOKORO_ENDPOINT}?${q.toString()}`, ctrl ? { signal: ctrl.signal } : undefined);
+      if (tid) clearTimeout(tid);
+      if (vbKokoroAbortCtrl === ctrl) vbKokoroAbortCtrl = null;
+      if (myToken !== vbSpeakToken) return null;
+      if (!res.ok) return null;
+      const ct = (res.headers && res.headers.get('content-type')) || '';
+      if (!ct.includes('audio')) return null;
+      const blob = await res.blob();
+      if (myToken !== vbSpeakToken) return null;
+      const blobUrl = URL.createObjectURL(blob);
+      if (vbKokoroAudioCache.size >= 150) {
+        const oldest = vbKokoroAudioCache.keys().next().value;
+        try { URL.revokeObjectURL(vbKokoroAudioCache.get(oldest)); } catch (e) {}
+        vbKokoroAudioCache.delete(oldest);
+      }
+      vbKokoroAudioCache.set(cacheKey, blobUrl);
+      return blobUrl;
+    }
+
     async function vbPlayServerKokoro(cleanText, lang, rate, markerId, myToken) {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
-      if (cleanText.length > 580) return false;
       const voice = vbKokoroVoiceForLang(lang);
       const targetRate = Math.max(0.6, Math.min(1.35, Number(rate) || vbGetSpeechRate()));
-      // Kokoro-82M 신경망은 0.85 미만에서 음원이 깨지므로 서버는 0.88~1.00 청정 속도로 생성하고,
-      // 실제 배속은 브라우저 pitch-preserving playbackRate로 매끄럽게 조절(1.0x/1.15x는 동일 캐시 즉시 재사용)
       const serverSpeed = targetRate < 0.85 ? 0.88 : 1.00;
       const playbackRate = Math.max(0.68, Math.min(1.35, targetRate / serverSpeed));
-      const cacheKey = `${voice}|${serverSpeed.toFixed(2)}|${cleanText}`;
+      const chunks = vbSplitSpeechChunks(cleanText, 460);
       try {
-        let blobUrl = vbKokoroAudioCache.get(cacheKey);
-        if (!blobUrl) {
-          state.speakingId = markerId;
-          updateSpeakingVisuals();
-          const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-          vbKokoroAbortCtrl = ctrl;
-          const tid = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
-          const q = new URLSearchParams({ text: cleanText, voice, speed: serverSpeed.toFixed(2) });
-          const res = await fetch(`${VB_KOKORO_ENDPOINT}?${q.toString()}`, ctrl ? { signal: ctrl.signal } : undefined);
-          if (tid) clearTimeout(tid);
-          if (vbKokoroAbortCtrl === ctrl) vbKokoroAbortCtrl = null;
-          if (myToken !== vbSpeakToken) return true;
-          if (!res.ok) return false;
-          const ct = (res.headers && res.headers.get('content-type')) || '';
-          if (!ct.includes('audio')) return false;
-          const blob = await res.blob();
-          if (myToken !== vbSpeakToken) return true;
-          blobUrl = URL.createObjectURL(blob);
-          if (vbKokoroAudioCache.size >= 150) {
-            const oldest = vbKokoroAudioCache.keys().next().value;
-            try { URL.revokeObjectURL(vbKokoroAudioCache.get(oldest)); } catch (e) {}
-            vbKokoroAudioCache.delete(oldest);
-          }
-          vbKokoroAudioCache.set(cacheKey, blobUrl);
-        }
-        if (myToken !== vbSpeakToken) return true;
-        const audio = vbSharedAudio || new Audio();
-        audio.onended = null;
-        audio.onerror = null;
-        audio.muted = false;
-        audio.src = blobUrl;
-        try {
-          audio.preservesPitch = true;
-          audio.webkitPreservesPitch = true;
-          audio.mozPreservesPitch = true;
-          audio.playbackRate = playbackRate;
-        } catch (e) {}
-        vbCurrentAudio = audio;
         state.speakingId = markerId;
         updateSpeakingVisuals();
-        const done = () => {
-          if (myToken !== vbSpeakToken) return;
+        let nextPromise = vbFetchKokoroBlobUrl(chunks[0], voice, serverSpeed, myToken);
+        for (let i = 0; i < chunks.length; i++) {
+          const blobUrl = await nextPromise;
+          if (myToken !== vbSpeakToken) return true;
+          if (!blobUrl) return i > 0;
+          nextPromise = (i + 1 < chunks.length)
+            ? vbFetchKokoroBlobUrl(chunks[i + 1], voice, serverSpeed, myToken).catch(() => null)
+            : null;
+          const audio = vbSharedAudio || new Audio();
+          audio.onended = null;
+          audio.onerror = null;
+          audio.muted = false;
+          audio.src = blobUrl;
+          try {
+            audio.preservesPitch = true;
+            audio.webkitPreservesPitch = true;
+            audio.mozPreservesPitch = true;
+            audio.playbackRate = playbackRate;
+          } catch (e) {}
+          vbCurrentAudio = audio;
+          state.speakingId = markerId;
+          updateSpeakingVisuals();
+          const playDone = new Promise((resolve) => {
+            audio.onended = () => resolve(true);
+            audio.onerror = () => resolve(false);
+          });
+          await audio.play();
+          try { audio.playbackRate = playbackRate; } catch (e) {}
+          await playDone;
+          if (myToken !== vbSpeakToken) return true;
+        }
+        if (myToken === vbSpeakToken) {
           vbCurrentAudio = null;
           state.speakingId = null;
           updateSpeakingVisuals();
-        };
-        audio.onended = done;
-        audio.onerror = done;
-        await audio.play();
-        try { audio.playbackRate = playbackRate; } catch (e) {}
+        }
         return true;
       } catch (e) {
         return false;
@@ -21047,7 +21078,17 @@
           const cur = vbGetSpeechRate();
           const next = Math.abs(cur - target) < 0.01 ? 1.0 : target;
           vbSetSpeechRate(next);
+          if (vbCurrentAudio && !vbCurrentAudio.paused) {
+            try {
+              const srv = next < 0.85 ? 0.88 : 1.00;
+              vbCurrentAudio.playbackRate = Math.max(0.68, Math.min(1.35, next / srv));
+            } catch (e2) {}
+          }
           showToast(next === 1.0 ? '재생 배속을 기본(1.0x)으로 되돌렸습니다.' : `${next}x 배속이 켜졌습니다. US/UK/AU·예문·지문에 모두 적용됩니다.`, 'info');
+          return;
+        }
+        if (e.target && e.target.closest && e.target.closest('[data-stop-audio]')) {
+          stopAllActiveMedia();
           return;
         }
         const kBtn = e.target && e.target.closest ? e.target.closest('[data-kokoro-toggle]') : null;
@@ -21309,9 +21350,10 @@ Should you prefer to modify your delivery address or cancel the order for a full
     function vbChunkSentence(sent) {
       let s = String(sent || '').trim();
       if (!s) return [];
-      // 자연스러운 TOEIC 직독직해 끊어읽기 경계 삽입
+      // 자연스러운 TOEIC 직독직해 끊어읽기 경계 삽입 (so that / in order to 내부 분리 방지)
       s = s.replace(/,\s+/g, ', | ');
-      s = s.replace(/\s+(?=(?:although|even though|because|since|while|whereas|unless|once|before|after|until|so that|in order to|according to|due to|instead of|in addition|however|therefore|moreover|furthermore|that|which|who|whose|where|when|if)\b)/gi, ' | ');
+      s = s.replace(/\s+(?=(?:so that|in order to|even though|according to|due to|instead of|in addition)\b)/gi, ' | ');
+      s = s.replace(/(?<!\bso)\s+(?=(?:although|because|since|while|whereas|unless|once|before|after|until|however|therefore|moreover|furthermore|that|which|who|whose|where|when|if)\b)/gi, ' | ');
       s = s.replace(/\s+(?=(?:in|on|at|for|with|by|from|during|despite|across|within|through|over|under|between|before|after)\s+(?:the|a|an|our|your|its|their|this|that|these|those|any|all|five|three|more|nearly|highly|[A-Z]|\d))/g, ' | ');
       const chunks = s.split(/\s*\|\s*/).map((c) => c.trim()).filter(Boolean);
       // 너무 짧은 파편(1~2단어)은 앞 청크에 병합해 읽기 리듬 유지
@@ -21341,9 +21383,9 @@ Should you prefer to modify your delivery address or cancel the order for a full
       // 2. 완료 시제 (have/has/had + p.p.)
       const mPerf = s.match(/\b(?:have|has|had)\s+(?:[a-z]+ly\s+)?(?:been|[a-z]{3,}(?:ed|en)|made|taken|given|sent|paid|put|applied|invested|delayed)\b/i);
       if (mPerf) add('완료 시제 (have+p.p.)', 'sky', mPerf[0], '과거 시점부터 현재까지 이어지는 상태·결과를 나타냅니다. over the past ~ / since 등과 자주 결합합니다.');
-      // 3. 조동사 + 동사원형
-      const mMod = s.match(/\b(?:must|should|will|would|can|could|may|might)\s+(?:not\s+)?(?:[a-z]+ly\s+)?[a-z]{2,}\b/i);
-      if (mMod && !/\b(?:be|have)\b/i.test(mMod[0].split(/\s+/).pop())) add('조동사 + 동사원형', 'slate', mMod[0], '의무(must/should)·예정(will)·가능(can/could)을 나타내며 바로 뒤에 반드시 동사원형이 옵니다.');
+      // 3. 조동사 + 동사원형 (도치 조건문 'Should you' 및 부사 단독 매칭 제외)
+      const mMod = s.match(/\b(?:must|should|will|would|can|could|may|might)\s+(?:not\s+)?(?:(?:still|also|only|always|never|promptly|easily|temporarily|[a-z]+ly)\s+)?([a-z]{2,})\b/i);
+      if (mMod && !/^(?:be|have|you|we|they|he|she|it|i|there|not|still|also)$/i.test(mMod[1])) add('조동사 + 동사원형', 'slate', mMod[0], '의무(must/should)·예정(will)·가능(can/could)을 나타내며 바로 뒤에 반드시 동사원형이 옵니다.');
       // 4. 부사절 접속사 (역접/인과/조건/시간)
       const mAdv = s.match(/\b(?:Although|Even though|Because|While|Whereas|Unless|Once|If|Should\s+you)\b[^,;.]*/i);
       if (mAdv) {
@@ -21365,8 +21407,8 @@ Should you prefer to modify your delivery address or cancel the order for a full
         const key = kw.toLowerCase();
         add(`부사절 (${kw})`, 'amber', mAdv[0].slice(0, 48) + (mAdv[0].length > 48 ? '…' : ''), map[key] || '부사절 접속사로 주절의 조건·시간·이유를 수식합니다.');
       }
-      // 5. 목적/보어 to부정사
-      const mTo = s.match(/(?:^|\b(?:in order|plans?|expects?|needs?|required|scheduled|prefer|writing)\s+(?:the\s+[a-z]+\s+)?)to\s+[a-z]{2,}(?:\s+[a-z]+){0,3}/i);
+      // 5. 목적/보어 to부정사 (종속접속사 앞까지만 깔끔하게 추출)
+      const mTo = s.match(/(?:^|\b(?:in order|plans?|expects?|needs?|required|scheduled|prefer|writing)\s+(?:the\s+[a-z]+\s+)?)to\s+[a-z]{2,}(?:\s+(?!(?:that|which|who|when|if|because|and|or|so|for|by|at|on|in)\b)[a-z'-]+){0,3}/i);
       if (mTo) add('to부정사 구문', 'emerald', mTo[0].trim(), /^to\s+/i.test(mTo[0].trim()) ? '문두 "To V ~"는 대부분 "~하기 위하여(목적)"로 해석합니다.' : '동사 뒤 목적어·보어 역할을 하는 to부정사 구문입니다.');
       // 6. 관계절 / 명사절 (that/which/who/where)
       const mRel = s.match(/\b(?:announced|noted|inform\s+you|expect|ensure|confirm)\s+(?:on\s+[A-Za-z]+\s+)?that\b|\b(?:that|which|who|whose|where)\s+(?:is|are|was|were|will|can|must|has|have|fails|are expected|[a-z]+s)\b/i);
@@ -21374,9 +21416,15 @@ Should you prefer to modify your delivery address or cancel the order for a full
       // 7. 비즈니스 고정 숙어·전치사구
       const mIdiom = s.match(/\b(?:comply with|according to|in response to|due to|in addition|so that|prior to|as a result of|in order to|put pressure on|be responsible for|for a full refund)\b/i);
       if (mIdiom) add('TOEIC 핵심 연결·숙어', 'rose', mIdiom[0], 'TOEIC Part 5·6·7에 반복 출제되는 고정 표현이므로 한 덩어리로 묶어 해석하세요.');
-      // 8. 전치사구 수식어 거품
-      const mPrep = s.match(/\b(?:across|within|through|during|despite|before|over the past|by the end of)\s+[a-z0-9\s'-]{3,28}/i);
-      if (mPrep) add('전치사구 수식어', 'slate', mPrep[0].trim(), '문장의 핵심 주어·동사를 가리는 수식어 덩어리입니다. 괄호로 묶어 뼈대부터 파악하세요.');
+      // 8. 전치사 + 동명사 (전치사 + V-ing)
+      const mGer = s.match(/\b(?:in|by|for|without|before|after|upon|of)\s+[a-z]{3,}ing\b(?:\s+(?!(?:and|or|that|which)\b)[a-z'-]+){0,2}/i);
+      if (mGer) add('전치사 + 동명사', 'sky', mGer[0].trim(), '전치사 뒤에는 동사원형이 아니라 동명사(V-ing)가 와야 합니다. Part 5·6 핵심 출제 구조입니다.');
+      // 9. 전치사구 수식어 거품 (단어 경계 유지, 접속사 앞 정지, 시각 5:00 P.M. 보존)
+      const mPrep = s.match(/\b(?:across|within|through|during|despite|before|over the past|by the end of)\s+(?:(?:the|a|an|our|your|its|this|five|three|twelve|[A-Za-z0-9:.'-]+)\s*){1,4}(?=\s*(?:,|\.|\b(?:so|that|which|who|and|or|but|please|we|the\s+new|all|any)\b|$))/i);
+      if (mPrep) {
+        const cleanPrep = mPrep[0].trim().replace(/[,.;]+$/, '');
+        if (cleanPrep.split(/\s+/).length >= 2) add('전치사구 수식어', 'slate', cleanPrep, '문장의 핵심 주어·동사를 가리는 수식어 덩어리입니다. 괄호로 묶어 뼈대부터 파악하세요.');
+      }
       // 9. 수량·비교·기한 단서
       const mNum = s.match(/\b(?:more than|at least|nearly|within\s+\w+|by\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|October|the end)|\d+%|[a-z]+-percent)\b/i);
       if (mNum) add('세부정보·기한 단서', 'amber', mNum[0], 'Part 7 일치/불일치(NOT/Detail) 문제의 정답 근거가 되는 수치·기한 표현입니다.');
@@ -21388,7 +21436,11 @@ Should you prefer to modify your delivery address or cancel the order for a full
 
     function vbAnalyzePassageDeep(passage, presetObj) {
       const raw = String(passage || '').trim();
-      const rawParas = raw.split(/\n\s*\n+/).map((p) => p.trim()).filter(Boolean);
+      let rawParas = raw.split(/\n\s*\n+/).map((p) => p.trim()).filter(Boolean);
+      if (rawParas.length === 1 && raw.includes('\n')) {
+        const lineParas = raw.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+        if (lineParas.length >= 2 && lineParas.every((l) => l.length >= 35)) rawParas = lineParas;
+      }
       const paragraphs = rawParas.length ? rawParas : [raw];
       const allSentences = [];
       const paraList = [];
@@ -21539,7 +21591,8 @@ Should you prefer to modify your delivery address or cancel the order for a full
         return map[tone] || map.slate;
       };
 
-      const selW = state.words.find((x) => x.id === state.luteSelectedWordId) || (analysis.wordContextList[0] ? analysis.wordContextList[0].word : null);
+      const selInPassage = state.luteSelectedWordId && analysis.wordContextMap.has(state.luteSelectedWordId);
+      const selW = (selInPassage ? state.words.find((x) => x.id === state.luteSelectedWordId) : null) || (analysis.wordContextList[0] ? analysis.wordContextList[0].word : null);
       const selCtx = selW ? analysis.wordContextMap.get(selW.id) : null;
       const selMorph = selW ? analyzeMorphology(selW.word) : null;
 
@@ -21553,8 +21606,7 @@ Should you prefer to modify your delivery address or cancel the order for a full
 
       let stageBody = '';
       if (tab === 'overview') {
-        const firstParaAudio = analysis.paragraphs[0] ? analysis.paragraphs[0].text : passage.slice(0, 520);
-        const speakAllText = passage.length <= 550 ? passage : firstParaAudio;
+        const speakAllText = passage;
         stageBody = `
           <div class="space-y-4" style="word-break:keep-all;">
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
@@ -21596,6 +21648,7 @@ Should you prefer to modify your delivery address or cancel the order for a full
                   <button type="button" data-speak-word="${esc(speakAllText)}" data-speak-lang="en-US" data-speak-marker="lute-all-us" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#17191E] text-white">US 듣기</button>
                   <button type="button" data-speak-word="${esc(speakAllText)}" data-speak-lang="en-GB" data-speak-marker="lute-all-uk" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">UK</button>
                   <button type="button" data-speak-word="${esc(speakAllText)}" data-speak-lang="en-AU" data-speak-marker="lute-all-au" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">AU</button>
+                  <button type="button" data-stop-audio class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-100">정지</button>
                   ${matchedPreset ? `<button type="button" data-lute-toggle-ko class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-emerald-800">${showKo ? '전문 해석 숨기기' : '전문 해석 보기'}</button>` : ''}
                 </div>
               </div>
@@ -21630,6 +21683,7 @@ Should you prefer to modify your delivery address or cancel the order for a full
                     <button type="button" data-speak-word="${esc(p.text)}" data-speak-lang="en-US" data-speak-marker="lute-p-${p.idx}-us" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#17191E] text-white">US</button>
                     <button type="button" data-speak-word="${esc(p.text)}" data-speak-lang="en-GB" data-speak-marker="lute-p-${p.idx}-uk" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">UK</button>
                     <button type="button" data-speak-word="${esc(p.text)}" data-speak-lang="en-AU" data-speak-marker="lute-p-${p.idx}-au" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700">AU</button>
+                    <button type="button" data-stop-audio class="px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-600">정지</button>
                     ${p.sentences[0] ? `<button type="button" data-lute-goto-sent="${p.sentences[0].idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-emerald-800">문장·문법 해부 →</button>` : ''}
                   </div>
                 </div>
@@ -22327,7 +22381,8 @@ Should you prefer to modify your delivery address or cancel the order for a full
             if (text) {
               state.lutePassage = text.slice(0, 4000);
               state.luteSelectedWordId = null;
-              showToast('PDF 지문을 불러와 어휘·CEFR 분석을 완료했습니다!', 'success');
+              state.luteSentIdx = 0; state.luteAnalysisTab = 'overview';
+            showToast('PDF 지문을 불러와 4단계 지문 분석을 완료했습니다!', 'success');
               render();
             } else {
               showToast('텍스트가 없는 스캔 PDF입니다. 선생님 앱의 사진 OCR을 이용해 주세요.', 'error');
