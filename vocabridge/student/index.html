@@ -2458,7 +2458,7 @@
         students: defaultStudents,
         activeStudentName: '김민수 학생',
         reportStudentFilter: '전체',
-        cloudSync: { url: 'https://hvhnapepzrtnpxwvbmat.supabase.co', anonKey: '', lastSync: '' },
+        cloudSync: { url: 'https://hvhnapepzrtnpxwvbmat.supabase.co', anonKey: 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC', lastSync: '' },
         words: [...BASE_WORDS],
         customWords: [],
         editedWords: {},
@@ -6504,7 +6504,7 @@
     document.getElementById('btn-open-sync-modal').addEventListener('click', () => {
       const cfg = state.cloudSync || {};
       document.getElementById('sync-url').value = cfg.url || '';
-      document.getElementById('sync-key').value = cfg.anonKey || '';
+      document.getElementById('sync-key').value = cfg.anonKey || 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC';
       document.getElementById('sync-email').value = cfg.email || '';
       const authLabel = document.getElementById('sync-auth-user');
       if (authLabel) authLabel.textContent = cfg.email && cfg.accessToken ? `로그인됨: ${cfg.email}` : '미로그인';
@@ -6526,7 +6526,7 @@
     });
     document.getElementById('btn-auth-login').addEventListener('click', async () => {
       const url = document.getElementById('sync-url').value.trim().replace(/\/$/, '');
-      const key = document.getElementById('sync-key').value.trim();
+      const key = (document.getElementById('sync-key').value.trim() || 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC');
       const email = document.getElementById('sync-email').value.trim();
       const password = document.getElementById('sync-password').value;
       if (!url.startsWith('https://') || !key || !email || !password) {
@@ -6781,7 +6781,7 @@
 
     function vbStartSocialOAuth(provider) {
       const url = (document.getElementById('sync-url')?.value || state.cloudSync?.url || '').trim().replace(/\/$/, '');
-      const key = (document.getElementById('sync-key')?.value || state.cloudSync?.anonKey || '').trim();
+      const key = (document.getElementById('sync-key')?.value || state.cloudSync?.anonKey || 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC').trim();
       if (!url.startsWith('https://') || !key) {
         const adv = document.getElementById('sync-advanced-box');
         if (adv) adv.open = true;
@@ -6824,7 +6824,7 @@
         if (!accessToken) return;
         const cfg = state.cloudSync || {};
         const url = (cfg.url || 'https://hvhnapepzrtnpxwvbmat.supabase.co').replace(/\/$/, '');
-        const key = cfg.anonKey || '';
+        const key = cfg.anonKey || 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC';
         let email = '';
         let userId = '';
         if (key) {
@@ -6885,7 +6885,7 @@
       if (signupBtn) {
         signupBtn.addEventListener('click', async () => {
           const url = (document.getElementById('sync-url')?.value || '').trim().replace(/\/$/, '');
-          const key = (document.getElementById('sync-key')?.value || '').trim();
+          const key = ((document.getElementById('sync-key')?.value || '').trim() || 'sb_publishable_Wc2PCYR48NijArvoCWF2YQ_SiO1LCUC');
           const email = (document.getElementById('sync-email')?.value || '').trim();
           const password = document.getElementById('sync-password')?.value || '';
           if (!url.startsWith('https://') || !key) {
